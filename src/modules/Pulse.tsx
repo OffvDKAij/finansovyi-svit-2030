@@ -4,6 +4,7 @@ import { ERAS, PULSE_TRACKS, type Era } from '../data/pulse'
 
 export function Pulse() {
   const [era, setEra] = useState<Era>(2026)
+  const [technical, setTechnical] = useState(false)
   const progressPct = era === 2015 ? 0 : era === 2026 ? 50 : 100
 
   return (
@@ -13,6 +14,10 @@ export function Pulse() {
         Еволюція грошей: платежі, зберігання цінності, регулювання та роль ШІ. Це навчальна
         карта трендів, а не прогноз курсів.
       </p>
+      <div className="mt-4 inline-flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
+        <button type="button" onClick={() => setTechnical(false)} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${technical ? 'text-slate-500' : 'bg-indigo-600 text-white'}`}>Простою мовою</button>
+        <button type="button" onClick={() => setTechnical(true)} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${technical ? 'bg-indigo-600 text-white' : 'text-slate-500'}`}>Технічно</button>
+      </div>
 
       <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-400">
@@ -67,6 +72,14 @@ export function Pulse() {
               <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                 {point.text}
               </p>
+              {technical && (
+                <div className="mt-3 rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 text-xs leading-5 text-indigo-950 dark:border-indigo-900/60 dark:bg-indigo-950/30 dark:text-indigo-100">
+                  {track.id === 'payments' && 'Travel Rule пов’язує дані відправника й отримувача з комплаєнсом; мережі мають узгоджувати актив, мережу та фінальний рахунок.'}
+                  {track.id === 'custody' && 'Self-custody переносить контроль ключів на користувача. Гібридні гаманці поєднують некастодіальні ключі, recovery-механізми й ліміти доступу.'}
+                  {track.id === 'regulation' && 'MiCA задає вимоги до емісії та резервів стейблкоїнів у ЄС; ZK-доведення дозволяють підтвердити факт (наприклад, вік) без передачі зайвих даних.'}
+                  {track.id === 'ai' && 'Проактивний антифрод використовує сигнали домену, транзакції та зв’язків контрагентів. ШІ може оцінити ризик, але остаточно підтверджує людині.'}
+                </div>
+              )}
               <div className="mt-4 grid grid-cols-3 gap-2 text-[11px] text-slate-500">
                 {ERAS.map((year) => (
                   <button

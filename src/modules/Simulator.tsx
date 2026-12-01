@@ -49,16 +49,42 @@ function formatAxisValue(value: number): string {
 
 export function Simulator() {
   const initial = PRESETS[0]
-  const [presetId, setPresetId] = useState<PresetId | null>(initial.id)
-  const [principal, setPrincipal] = useState(initial.principal)
-  const [monthly, setMonthly] = useState(initial.monthly)
-  const [months, setMonths] = useState(initial.months)
-  const [currency, setCurrency] = useState<Currency>(initial.currency)
-  const [macroId, setMacroId] = useState<MacroId>(initial.macro)
+  const linked = (() => {
+    const queryText = window.location.hash.split('?')[1]
+    if (!queryText) return null
+    const params = new URLSearchParams(queryText)
+    const currencyValue = params.get('c')
+    const macroValue = params.get('s')
+    const profileValue = params.get('profile')
+    const currency = currencyValue === 'USD' || currencyValue === 'UAH' ? currencyValue : initial.currency
+    const macro = macroValue === 'calm' || macroValue === 'base' || macroValue === 'stress' ? macroValue : initial.macro
+    const profile: ProfileId =
+      profileValue === 'conservative' || profileValue === 'balanced' || profileValue === 'dynamic'
+        ? profileValue
+        : 'balanced'
+    const parsedPrincipal = Number(params.get('p'))
+    const parsedMonthly = Number(params.get('m'))
+    const parsedMonths = Number(params.get('t'))
+    const limits = CURRENCY_LIMITS[currency]
+    return {
+      principal: Number.isFinite(parsedPrincipal) ? clampAndStep(parsedPrincipal, limits.principal.min, limits.principal.max, limits.principal.step) : initial.principal,
+      monthly: Number.isFinite(parsedMonthly) ? clampAndStep(parsedMonthly, limits.monthly.min, limits.monthly.max, limits.monthly.step) : initial.monthly,
+      months: Number.isFinite(parsedMonths) ? Math.min(48, Math.max(6, Math.round(parsedMonths))) : initial.months,
+      currency,
+      macro,
+      profile,
+    }
+  })()
+  const [presetId, setPresetId] = useState<PresetId | null>(linked ? null : initial.id)
+  const [principal, setPrincipal] = useState(linked?.principal ?? initial.principal)
+  const [monthly, setMonthly] = useState(linked?.monthly ?? initial.monthly)
+  const [months, setMonths] = useState(linked?.months ?? initial.months)
+  const [currency, setCurrency] = useState<Currency>(linked?.currency ?? initial.currency)
+  const [macroId, setMacroId] = useState<MacroId>(linked?.macro ?? initial.macro)
   const [chartMode, setChartMode] = useState<ChartMode>('nominal')
   const [hiddenLines, setHiddenLines] = useState<Partial<Record<LineKey, boolean>>>({})
   const [transferAmount, setTransferAmount] = useState(1000)
-  const [profile, setProfile] = useState<ProfileId>('balanced')
+  const [profile, setProfile] = useState<ProfileId>(linked?.profile ?? 'balanced')
   const [shared, setShared] = useState(false)
 
   const applyPreset = (id: PresetId) => {
@@ -79,6 +105,7 @@ export function Simulator() {
     applyPreset(PRESETS[0].id)
     setChartMode('nominal')
     setHiddenLines({})
+    setProfile('balanced')
   }
 
   const switchCurrency = (next: Currency) => {
