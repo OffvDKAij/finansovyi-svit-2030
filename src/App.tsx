@@ -14,7 +14,7 @@ const Simulator = lazy(() =>
 const VIEWS: View[] = ['home', 'simulator', 'shield', 'pulse']
 
 function parseHash(): View {
-  const raw = window.location.hash.replace('#', '') as View
+  const raw = window.location.hash.replace('#', '').split('?')[0] as View
   return VIEWS.includes(raw) ? raw : 'home'
 }
 
@@ -22,6 +22,7 @@ export default function App() {
   const [view, setView] = useState<View>(parseHash)
   const [about, setAbout] = useState(false)
   const [dark, setDark] = useState(() => localStorage.getItem('fs2030-theme') === 'dark')
+  const [tourStep, setTourStep] = useState<number | null>(null)
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
@@ -53,7 +54,7 @@ export default function App() {
         onAbout={() => setAbout(true)}
       />
       <main key={view} className="animate-view flex-1">
-        {view === 'home' && <Navigator onView={onView} />}
+        {view === 'home' && <Navigator onView={onView} onTour={() => setTourStep(0)} />}
         {view === 'simulator' && (
           <Suspense
             fallback={
@@ -70,6 +71,46 @@ export default function App() {
       </main>
       <Footer onAbout={() => setAbout(true)} />
       <AboutModal open={about} onClose={() => setAbout(false)} />
+      {tourStep !== null && (
+        <div className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-3xl border border-indigo-200 bg-white p-5 shadow-2xl dark:border-indigo-800 dark:bg-slate-900" role="dialog" aria-label="Експрес-тур">
+          <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">Тур для журі · {tourStep + 1}/4</p>
+          <h2 className="mt-1 text-lg font-bold text-slate-900 dark:text-white">
+            {[
+              'Виберіть життєву задачу',
+              'Порівняйте сценарії й інфляцію',
+              'Пройдіть антифрод-тренажер',
+              'Перегляньте методологію й приватність',
+            ][tourStep]}
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+            {[
+              'Навігатор показує різницю між традиційним і цифровим шляхом.',
+              'Симулятор змінює графіки та ризики за параметрами користувача.',
+              'Квіз, сканер тексту й гра розвивають практичні навички перевірки.',
+              'У модальному вікні зазначено формули, стек і роль генеративного ШІ.',
+            ][tourStep]}
+          </p>
+          <div className="mt-4 flex justify-between gap-2">
+            <button type="button" onClick={() => setTourStep(null)} className="rounded-full px-3 py-2 text-sm font-semibold text-slate-500">Закрити</button>
+            <button
+              type="button"
+              onClick={() => {
+                if (tourStep === 3) {
+                  setTourStep(null)
+                  setAbout(true)
+                  return
+                }
+                const nextView: View[] = ['home', 'simulator', 'shield', 'pulse']
+                onView(nextView[tourStep])
+                setTourStep((value) => (value === null ? null : value + 1))
+              }}
+              className="rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white"
+            >
+              Далі
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

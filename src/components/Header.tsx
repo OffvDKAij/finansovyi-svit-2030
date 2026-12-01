@@ -3,10 +3,10 @@ import { useState } from 'react'
 import type { View } from '../types'
 
 const NAV: { id: View; label: string; icon: typeof Compass }[] = [
-  { id: 'home', label: '?????????', icon: Compass },
-  { id: 'simulator', label: '?????????', icon: LineChart },
-  { id: 'shield', label: '?????????? ???', icon: Shield },
-  { id: 'pulse', label: '????? 2030', icon: Sparkles },
+  { id: 'home', label: 'Навігатор', icon: Compass },
+  { id: 'simulator', label: 'Симулятор', icon: LineChart },
+  { id: 'shield', label: 'Фінансовий щит', icon: Shield },
+  { id: 'pulse', label: 'Пульс 2030', icon: Sparkles },
 ]
 
 type Props = {
@@ -52,9 +52,9 @@ export function Header({ view, onView, dark, onToggleTheme, onAbout }: Props) {
           <BrandShield />
           <span>
             <span className="block text-sm font-bold leading-4 text-slate-900 dark:text-white">
-              ?????????? ????
+              Фінансовий світ
             </span>
-            <span className="text-[11px] font-medium text-slate-500">EDTOP ? Trustee Plus</span>
+            <span className="text-[11px] font-medium text-slate-500">EDTOP × Trustee Plus</span>
           </span>
         </button>
 
@@ -86,13 +86,13 @@ export function Header({ view, onView, dark, onToggleTheme, onAbout }: Props) {
             onClick={onAbout}
             className="hidden rounded-full border border-slate-200 px-3.5 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 sm:inline"
           >
-            ??? ??????
+            Про проєкт
           </button>
           <button
             type="button"
             onClick={onToggleTheme}
             className="rounded-full border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-            aria-label={dark ? '????????? ?????? ????' : '????????? ????? ????'}
+            aria-label={dark ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'}
           >
             {dark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
@@ -100,7 +100,7 @@ export function Header({ view, onView, dark, onToggleTheme, onAbout }: Props) {
             type="button"
             className="rounded-full border border-slate-200 p-2 md:hidden dark:border-slate-700"
             onClick={() => setOpen((v) => !v)}
-            aria-label="????"
+            aria-label="Меню"
           >
             {open ? <X size={16} /> : <Menu size={16} />}
           </button>
@@ -132,7 +132,7 @@ export function Header({ view, onView, dark, onToggleTheme, onAbout }: Props) {
               }}
               className="rounded-xl px-3 py-2 text-left text-sm font-medium text-slate-700 dark:text-slate-200"
             >
-              ??? ?????? ?? ???????????
+              Про проєкт та методологію
             </button>
           </div>
         </div>

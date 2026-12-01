@@ -1,4 +1,4 @@
-import { ArrowRightLeft, RotateCcw } from 'lucide-react'
+import { ArrowRightLeft, Copy, RotateCcw } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import {
   Area,
@@ -31,6 +31,13 @@ import { formatMoney, formatMonths, formatPct } from '../lib/format'
 
 type ChartMode = 'nominal' | 'real'
 type LineKey = TrackId | 'paidIn'
+type ProfileId = 'conservative' | 'balanced' | 'dynamic'
+
+const PROFILE_WEIGHTS: Record<ProfileId, { conservative: number; stable: number; growth: number }> = {
+  conservative: { conservative: 0.70, stable: 0.25, growth: 0.05 },
+  balanced: { conservative: 0.40, stable: 0.40, growth: 0.20 },
+  dynamic: { conservative: 0.20, stable: 0.45, growth: 0.35 },
+}
 
 function formatAxisValue(value: number): string {
   if (value === 0) return '0'
@@ -51,6 +58,8 @@ export function Simulator() {
   const [chartMode, setChartMode] = useState<ChartMode>('nominal')
   const [hiddenLines, setHiddenLines] = useState<Partial<Record<LineKey, boolean>>>({})
   const [transferAmount, setTransferAmount] = useState(1000)
+  const [profile, setProfile] = useState<ProfileId>('balanced')
+  const [shared, setShared] = useState(false)
 
   const applyPreset = (id: PresetId) => {
     const preset = PRESETS.find((p) => p.id === id)
@@ -103,9 +112,28 @@ export function Simulator() {
   const limits = CURRENCY_LIMITS[currency]
   const macro = MACRO[macroId]
   const result = useMemo(
-    () => simulate({ principal, monthly, months, currency, macro }),
-    [principal, monthly, months, currency, macro],
+    () => simulate({ principal, monthly, months, currency, macro, weights: PROFILE_WEIGHTS[profile] }),
+    [principal, monthly, months, currency, macro, profile],
   )
+
+  const shareScenario = async () => {
+    const params = new URLSearchParams({
+      p: String(principal),
+      m: String(monthly),
+      t: String(months),
+      c: currency,
+      s: macroId,
+      profile,
+    })
+    const url = `${window.location.origin}${window.location.pathname}#simulator?${params.toString()}`
+    try {
+      await navigator.clipboard.writeText(url)
+      setShared(true)
+      window.setTimeout(() => setShared(false), 1800)
+    } catch {
+      window.prompt('Посилання на сценарій', url)
+    }
+  }
 
   const chartData = useMemo(
     () =>
@@ -166,11 +194,11 @@ export function Simulator() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
-            ?????????: ???? vs ??????????? vs ????????
+            Симулятор: фіат vs стейблкоїни vs портфель
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
-            ??????????, ?? ?????? ???? ?????????? ? ????. ???????? ???????? ???????? ?
-            ????????. ?? ?? ??????? ????? ? ?? ?????? ???????? ?????????? ?????.
+            Порівняйте, як умовна сума змінюється в часі. Повзунки працюють локально в
+            браузері. Це не прогноз ринку й не порада купувати конкретний актив.
           </p>
         </div>
         <button
@@ -179,7 +207,7 @@ export function Simulator() {
           className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
         >
           <RotateCcw size={13} />
-          ???????
+          Скинути
         </button>
       </div>
 
@@ -200,34 +228,59 @@ export function Simulator() {
         ))}
         {presetId === null && (
           <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-            ?????? ?????????
+            Власні параметри
           </span>
         )}
       </div>
       {preset && <p className="mt-2 text-xs text-slate-500">{preset.description}</p>}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <span className="text-xs font-semibold text-slate-500">Профіль портфеля</span>
+        {([
+          ['conservative', 'Обережний'],
+          ['balanced', 'Збалансований'],
+          ['dynamic', 'Динамічний'],
+        ] as [ProfileId, string][]).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setProfile(id)}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${profile === id ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'}`}
+          >
+            {label}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => void shareScenario()}
+          className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+        >
+          <Copy size={13} />
+          {shared ? 'Посилання скопійовано' : 'Поділитися сценарієм'}
+        </button>
+      </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
-          label="?????? ?????? ?? ??????"
+          label="Усього внесено на рахунок"
           value={formatMoney(result.paidIn, currency)}
-          hint={`${formatMonths(months)} ? ??? ?????????? %`}
+          hint={`${formatMonths(months)} · без урахування %`}
         />
         <KpiCard
-          label="????? ? ???????? ?????"
+          label="Краще в реальній оцінці"
           value={formatMoney(bestTrack.real, currency)}
           hint={TRACK_META[bestTrack.id].title}
           tone="indigo"
         />
         <KpiCard
-          label="??????? ????? ????????"
+          label="Готівка після інфляції"
           value={`${cashRealLoss >= 0 ? '+' : ''}${formatMoney(cashRealLoss, currency)}`}
-          hint="????? ??????????? ????????????"
+          hint="Зміна купівельної спроможності"
           tone={cashRealLoss < 0 ? 'warn' : 'ok'}
         />
         <KpiCard
-          label="???????? vs ??????? (???????)"
+          label="Портфель vs готівка (реально)"
           value={`${portfolioEdge >= 0 ? '+' : ''}${formatMoney(portfolioEdge, currency)}`}
-          hint="??????? ???????????????? ??????"
+          hint="Різниця диверсифікованої моделі"
           tone={portfolioEdge >= 0 ? 'ok' : 'warn'}
         />
       </div>
@@ -235,7 +288,7 @@ export function Simulator() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[320px_1fr]">
         <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <label className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-            ?????? ??????
+            Валюта моделі
           </label>
           <div className="mt-2 grid grid-cols-2 gap-2">
             {(['UAH', 'USD'] as Currency[]).map((c) => (
@@ -249,12 +302,12 @@ export function Simulator() {
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                 }`}
               >
-                {c === 'UAH' ? '??????' : '????? ???'}
+                {c === 'UAH' ? 'Гривня' : 'Долар США'}
               </button>
             ))}
           </div>
 
-          <Field label={`???????? ????: ${formatMoney(principal, currency)}`}>
+          <Field label={`Стартова сума: ${formatMoney(principal, currency)}`}>
             <input
               type="range"
               min={limits.principal.min}
@@ -289,7 +342,7 @@ export function Simulator() {
             </div>
           </Field>
 
-          <Field label={`????????? ??????????: ${formatMoney(monthly, currency)}`}>
+          <Field label={`Щомісячне поповнення: ${formatMoney(monthly, currency)}`}>
             <input
               type="range"
               min={limits.monthly.min}
@@ -305,7 +358,7 @@ export function Simulator() {
             />
           </Field>
 
-          <Field label={`????????: ${formatMonths(months)} (?? 2030)`}>
+          <Field label={`Горизонт: ${formatMonths(months)} (до 2030)`}>
             <input
               type="range"
               min={6}
@@ -322,7 +375,7 @@ export function Simulator() {
           </Field>
 
           <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-            ???????? ???????? / ??????????
+            Сценарій інфляції / технологій
           </p>
           <div className="mt-2 space-y-2">
             {(Object.values(MACRO) as typeof MACRO.base[]).map((item) => (
@@ -355,11 +408,11 @@ export function Simulator() {
               <div>
                 <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                   {chartMode === 'nominal'
-                    ? '??????????? ??????? ? ????'
-                    : '??????? ?????????? ???????????? (? ????? ??????????)'}
+                    ? 'Номінальна вартість у часі'
+                    : 'Реальна купівельна спроможність (у цінах сьогодні)'}
                 </p>
                 <p className="text-xs text-slate-500">
-                  ???????? ?? ???????, ??? ????????? ??? ????????? ?????.
+                  Натисніть на легенду, щоб приховати або повернути лінію.
                 </p>
               </div>
               <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold dark:bg-slate-800">
@@ -372,7 +425,7 @@ export function Simulator() {
                       : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
-                  ???????
+                  Номінал
                 </button>
                 <button
                   type="button"
@@ -383,7 +436,7 @@ export function Simulator() {
                       : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
-                  ? ??????????? ????????
+                  З урахуванням інфляції
                 </button>
               </div>
             </div>
@@ -405,7 +458,7 @@ export function Simulator() {
                   <XAxis
                     dataKey="month"
                     tick={{ fontSize: 12, fill: '#94A3B8' }}
-                    tickFormatter={(v: number) => `${v} ???.`}
+                    tickFormatter={(v: number) => `${v} міс.`}
                   />
                   <YAxis
                     tick={{ fontSize: 12, fill: '#94A3B8' }}
@@ -418,7 +471,7 @@ export function Simulator() {
                       stroke="#EF4444"
                       strokeDasharray="4 4"
                       label={{
-                        value: `??? ?${Math.round(macro.depegShock * 100)}%`,
+                        value: `Шок −${Math.round(macro.depegShock * 100)}%`,
                         position: 'insideTopRight',
                         fill: '#EF4444',
                         fontSize: 11,
@@ -432,7 +485,7 @@ export function Simulator() {
                       return (
                         <div className="rounded-2xl border border-slate-200 bg-white/95 p-3 text-xs shadow-lg backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/95">
                           <p className="mb-1.5 font-semibold text-slate-900 dark:text-white">
-                            ?????? {monthNum}
+                            Місяць {monthNum}
                             {monthNum > 0 ? ` (${formatMonths(monthNum)})` : ''}
                           </p>
                           <div className="space-y-1">
@@ -474,7 +527,7 @@ export function Simulator() {
                   <Area
                     type="monotone"
                     dataKey="paidIn"
-                    name="???????"
+                    name="Внесено"
                     stroke="#64748B"
                     strokeWidth={1.5}
                     strokeDasharray="4 4"
@@ -510,11 +563,11 @@ export function Simulator() {
             <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-400 dark:border-slate-800">
-                  <th className="px-4 py-3 font-medium">??????????</th>
-                  <th className="px-4 py-3 font-medium">???????</th>
-                  <th className="px-4 py-3 font-medium">??????? ?????????? ????????????</th>
+                  <th className="px-4 py-3 font-medium">Інструмент</th>
+                  <th className="px-4 py-3 font-medium">Номінал</th>
+                  <th className="px-4 py-3 font-medium">Реальна купівельна спроможність</th>
                   <th className="px-4 py-3 font-medium">
-                    {chartMode === 'nominal' ? '????? ??????? (???????)' : '????? ??????? (???????)'}
+                    {chartMode === 'nominal' ? 'Чиста різниця (номінал)' : 'Чиста різниця (реально)'}
                   </th>
                 </tr>
               </thead>
@@ -552,10 +605,10 @@ export function Simulator() {
               </tbody>
             </table>
             <p className="px-4 py-3 text-xs text-slate-500">
-              ??????? ?????: {formatMoney(result.paidIn, currency)}. ???????? ??????:{' '}
+              Усього внесено: {formatMoney(result.paidIn, currency)}. Інфляція моделі:{' '}
               {formatPct((currency === 'UAH' ? macro.uahInflation : macro.usdInflation) * 100)}{' '}
-              ??????. ???????/????: {formatPct(macro.depositRate * 100)}. USD-???:{' '}
-              {formatPct(macro.stableUsdYield * 100)} ????? ?????????? ?????{' '}
+              річних. Депозит/ОВДП: {formatPct(macro.depositRate * 100)}. USD-шар:{' '}
+              {formatPct(macro.stableUsdYield * 100)} мінус комісійний drag{' '}
               {formatPct(macro.digitalFeeDrag * 100)}.
             </p>
           </div>
@@ -566,11 +619,11 @@ export function Simulator() {
                 <div className="flex items-center gap-2">
                   <ArrowRightLeft size={18} className="text-indigo-600 dark:text-indigo-400" />
                   <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                    ?????-??????????? ????????: ??????? ????? ??? ?????
+                    Мікро-калькулятор переказу: скільки дійде без втрат
                   </h2>
                 </div>
                 <span className="tabular text-xs font-semibold text-indigo-700 dark:text-indigo-300">
-                  ???? ????????: {formatMoney(transferAmount, 'USD')}
+                  Сума переказу: {formatMoney(transferAmount, 'USD')}
                 </span>
               </div>
               <input
@@ -594,21 +647,21 @@ export function Simulator() {
                       {formatMoney(rail.netUsd, 'USD')}
                     </p>
                     <p className="tabular text-xs text-red-600 dark:text-red-400">
-                      ???????: ?{formatMoney(rail.feeTotal, 'USD')} ? {rail.speed}
+                      Втрати: −{formatMoney(rail.feeTotal, 'USD')} · {rail.speed}
                     </p>
                     <p className="mt-2 text-[11px] leading-4 text-slate-500">{rail.riskNote}</p>
                   </div>
                 ))}
               </div>
               <p className="mt-3 text-[11px] text-slate-600 dark:text-slate-400">
-                ????????? ?????????? ????? ?? ??????? ?????????? ???????, ?? ????? ??????????? ????? ?? ?????.
+                Навчальне порівняння витрат на типові платіжні рейки, не оферта конкретного банку чи біржі.
               </p>
             </section>
           )}
 
           <section className="rounded-3xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900/50 dark:bg-amber-950/30">
             <h2 className="text-base font-bold text-amber-950 dark:text-amber-100">
-              ?? ?? ???????? ?????
+              На що звернути увагу
             </h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-amber-950/90 dark:text-amber-100/90">
               {risks.map((item) => (
