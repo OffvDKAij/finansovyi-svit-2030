@@ -14,7 +14,7 @@ export function Pulse() {
         : 'Сценарна гіпотеза, не прогноз'
 
   return (
-    <div className="mx-auto min-w-0 max-w-6xl px-4 pt-10 pb-8">
+    <div className="mx-auto w-full min-w-0 max-w-[1320px] px-4 pt-10 pb-8 sm:px-6 lg:px-8">
       <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">Пульс 2030</h1>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
         Еволюція грошей: платежі, зберігання цінності, регулювання та роль ШІ. Це навчальна

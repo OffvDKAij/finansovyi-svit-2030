@@ -47,7 +47,7 @@ export function Header({ view, onView, dark, onToggleTheme, onAbout }: Props) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+      <div className="mx-auto flex w-full max-w-[1320px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <button type="button" onClick={() => go('home')} className="flex items-center gap-2.5 text-left">
           <BrandShield />
           <span>

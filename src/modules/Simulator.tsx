@@ -281,7 +281,7 @@ export function Simulator({ onView }: { onView: (view: View) => void }) {
   }
 
   return (
-    <div className="mx-auto min-w-0 max-w-6xl px-4 pt-10 pb-8">
+    <div className="mx-auto w-full min-w-0 max-w-[1320px] px-4 pt-10 pb-8 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">
@@ -479,7 +479,7 @@ export function Simulator({ onView }: { onView: (view: View) => void }) {
         </button>
       </section>
 
-      <div className="mt-6 grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="mt-6 grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
         <aside className="h-fit min-w-0 rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <label className="text-xs font-semibold uppercase tracking-wide text-slate-400">
             Валюта моделі

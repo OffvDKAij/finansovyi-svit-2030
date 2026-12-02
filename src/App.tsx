@@ -52,7 +52,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-svh flex-col bg-[#FAF8F5] text-slate-900 dark:bg-[#0E1116] dark:text-slate-100">
+    <div className="flex min-h-svh flex-col overflow-x-clip bg-[#FAF8F5] text-slate-900 dark:bg-[#0E1116] dark:text-slate-100">
       <Header
         view={view}
         onView={onView}
@@ -71,7 +71,7 @@ export default function App() {
         {view === 'simulator' && (
           <Suspense
             fallback={
-              <div className="mx-auto max-w-6xl px-4 py-16 text-sm text-slate-500">
+              <div className="mx-auto w-full max-w-[1320px] px-4 py-16 text-sm text-slate-500 sm:px-6 lg:px-8">
                 Завантаження симулятора…
               </div>
             }

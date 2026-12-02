@@ -7,7 +7,7 @@ type Props = {
 export function Footer({ onAbout }: Props) {
   return (
     <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-start sm:justify-between">
+      <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 px-4 py-8 sm:flex-row sm:items-start sm:justify-between sm:px-6 lg:px-8">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
             <p className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -34,8 +34,8 @@ export function Footer({ onAbout }: Props) {
           Про проєкт та методологію
         </button>
       </div>
-      <div className="border-t border-slate-100 bg-slate-50 px-4 py-4 dark:border-slate-800 dark:bg-slate-900/60">
-        <p className="mx-auto max-w-6xl text-[11px] leading-5 text-slate-500">
+      <div className="border-t border-slate-100 bg-slate-50 px-4 py-4 dark:border-slate-800 dark:bg-slate-900/60 sm:px-6 lg:px-8">
+        <p className="mx-auto w-full max-w-3xl text-[11px] leading-5 text-slate-500">
           Дисклеймер: сервіс має виключно освітній та інформаційний характер і не є
           фінансовою, інвестиційною, податковою чи юридичною рекомендацією. Усі графіки
           й ставки є модельними допущеннями на умовних числах. Цифрові активи несуть ризики
