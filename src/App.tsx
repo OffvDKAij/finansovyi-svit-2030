@@ -45,7 +45,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-svh flex-col bg-slate-50 text-slate-900 dark:bg-[#0B1220] dark:text-slate-100">
+    <div className="flex min-h-svh flex-col bg-[#FAF8F5] text-slate-900 dark:bg-[#0E1116] dark:text-slate-100">
       <Header
         view={view}
         onView={onView}
@@ -72,8 +72,8 @@ export default function App() {
       <Footer onAbout={() => setAbout(true)} />
       <AboutModal open={about} onClose={() => setAbout(false)} />
       {tourStep !== null && (
-        <div className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-3xl border border-indigo-200 bg-white p-5 shadow-2xl dark:border-indigo-800 dark:bg-slate-900" role="dialog" aria-label="Експрес-тур">
-          <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">Тур для журі · {tourStep + 1}/4</p>
+        <div className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-indigo-200 bg-white p-5 dark:border-indigo-800 dark:bg-slate-900" role="dialog" aria-label="Маршрут для журі">
+          <p className="tabular text-xs font-bold uppercase tracking-wider text-indigo-600">Маршрут для журі · {tourStep + 1}/4</p>
           <h2 className="mt-1 text-lg font-bold text-slate-900 dark:text-white">
             {[
               'Виберіть життєву задачу',
@@ -104,7 +104,7 @@ export default function App() {
                 onView(nextView[tourStep])
                 setTourStep((value) => (value === null ? null : value + 1))
               }}
-              className="rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white"
+              className="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white"
             >
               Далі
             </button>

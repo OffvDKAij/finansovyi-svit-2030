@@ -1,5 +1,5 @@
 export type Currency = 'UAH' | 'USD'
-export type MacroId = 'calm' | 'base' | 'stress'
+export type MacroId = 'calm' | 'base' | 'stress' | 'digital'
 export type TrackId = 'cash' | 'conservative' | 'stable' | 'portfolio'
 
 export type MacroScenario = {
@@ -27,8 +27,8 @@ export type MacroScenario = {
 export const MACRO: Record<MacroId, MacroScenario> = {
   calm: {
     id: 'calm',
-    title: 'Спокійний',
-    hint: 'Помірна інфляція, стабільні ставки.',
+    title: 'Помірна інфляція',
+    hint: 'Нижчий тиск цін, умовно стабільні ставки.',
     uahInflation: 0.07,
     usdInflation: 0.022,
     cashRate: 0.01,
@@ -40,8 +40,8 @@ export const MACRO: Record<MacroId, MacroScenario> = {
   },
   base: {
     id: 'base',
-    title: 'Базовий',
-    hint: 'Типовий навчальний горизонт 2026–2030.',
+    title: 'Базовий сценарій',
+    hint: 'Умовна середня траєкторія на горизонті 2026–2030.',
     uahInflation: 0.1,
     usdInflation: 0.025,
     cashRate: 0.02,
@@ -53,8 +53,8 @@ export const MACRO: Record<MacroId, MacroScenario> = {
   },
   stress: {
     id: 'stress',
-    title: 'Стресовий',
-    hint: 'Вища інфляція, комісії й ризик депегу.',
+    title: 'Підвищена інфляція',
+    hint: 'Вища втрата купівельної спроможності та разовий стрес-шок.',
     uahInflation: 0.18,
     usdInflation: 0.04,
     cashRate: 0,
@@ -63,6 +63,19 @@ export const MACRO: Record<MacroId, MacroScenario> = {
     digitalFeeDrag: 0.012,
     growthExtra: -0.03,
     depegShock: 0.08,
+  },
+  digital: {
+    id: 'digital',
+    title: 'Цифрове середовище',
+    hint: 'Базова інфляція, але вищі комісії цифрових інструментів.',
+    uahInflation: 0.1,
+    usdInflation: 0.025,
+    cashRate: 0.02,
+    depositRate: 0.14,
+    stableUsdYield: 0.035,
+    digitalFeeDrag: 0.03,
+    growthExtra: 0.025,
+    depegShock: 0.02,
   },
 }
 
@@ -301,22 +314,22 @@ export const TRACK_META: Record<
   cash: {
     title: 'Готівка / поточний рахунок',
     short: 'Готівка',
-    color: '#94A3B8',
+    color: '#8F8A80',
   },
   conservative: {
     title: 'Депозит і ОВДП',
     short: 'Консервативно',
-    color: '#4F46E5',
+    color: '#315F91',
   },
   stable: {
     title: 'Цифрові доларові інструменти',
     short: 'Стейблкоїни',
-    color: '#10B981',
+    color: '#47745B',
   },
   portfolio: {
     title: 'Збалансований модельний портфель',
     short: 'Портфель',
-    color: '#F59E0B',
+    color: '#A7863D',
   },
 }
 

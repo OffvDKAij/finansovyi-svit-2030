@@ -3,43 +3,115 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Segoe UI", "Helvetica Neue", Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Georgia", "Times New Roman", serif;
+  --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --color-white: #faf8f5;
+  --color-slate-50: #faf8f5;
+  --color-slate-100: #f2eee6;
+  --color-slate-200: #ded8cd;
+  --color-slate-300: #c4bcaf;
+  --color-slate-400: #8f8a80;
+  --color-slate-500: #6b6861;
+  --color-slate-600: #52514d;
+  --color-slate-700: #3a3c3f;
+  --color-slate-800: #292d33;
+  --color-slate-900: #191d24;
+  --color-slate-950: #0e1116;
+  --color-indigo-50: #ecf1f8;
+  --color-indigo-100: #d9e4f2;
+  --color-indigo-200: #b7cce6;
+  --color-indigo-300: #88a8d1;
+  --color-indigo-400: #557faf;
+  --color-indigo-500: #315f91;
+  --color-indigo-600: #244b78;
+  --color-indigo-700: #1c3c63;
+  --color-indigo-800: #192f4a;
+  --color-indigo-900: #14243a;
+  --color-indigo-950: #111b2b;
+  --color-emerald-50: #eff4f0;
+  --color-emerald-100: #dee8e1;
+  --color-emerald-200: #bcd1c1;
+  --color-emerald-300: #91b29c;
+  --color-emerald-400: #648b73;
+  --color-emerald-500: #47745b;
+  --color-emerald-600: #3a624d;
+  --color-emerald-700: #315140;
+  --color-emerald-800: #293f34;
+  --color-emerald-900: #213329;
+  --color-emerald-950: #192820;
+  --color-amber-50: #f6f1e5;
+  --color-amber-100: #ece1c5;
+  --color-amber-200: #d9c58f;
+  --color-amber-300: #c5a65a;
+  --color-amber-400: #a7863d;
+  --color-amber-500: #896d34;
+  --color-amber-600: #725a2d;
+  --color-amber-700: #5e4928;
+  --color-amber-800: #463922;
+  --color-amber-900: #362d20;
+  --color-amber-950: #29231b;
+  --color-red-50: #f7eeee;
+  --color-red-100: #efdddd;
+  --color-red-200: #dfbaba;
+  --color-red-300: #c98e8e;
+  --color-red-400: #ad6565;
+  --color-red-500: #934949;
+  --color-red-600: #7d3b3b;
+  --color-red-700: #693333;
+  --color-red-800: #512b2b;
+  --color-red-900: #3e2424;
+  --color-red-950: #2e1d1d;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.25rem;
 }
 
 html {
   scroll-behavior: smooth;
+  color-scheme: light;
+  --chart-grid: #ded8cd;
+  --chart-tick: #625f58;
+}
+
+html.dark {
+  color-scheme: dark;
+  --chart-grid: #3a3c3f;
+  --chart-tick: #c4bcaf;
 }
 
 body {
   margin: 0;
   min-height: 100svh;
   font-family: var(--font-sans);
-  background: #f8fafc;
-  color: #0f172a;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1;
+  background: #faf8f5;
+  color: #191d24;
   -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3 {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  font-weight: 700;
 }
 
 .dark body,
 html.dark body {
-  background: #0b1220;
-  color: #e2e8f0;
+  background: #0e1116;
+  color: #ded8cd;
 }
 
 ::selection {
-  background: #c7d2fe;
-  color: #0f172a;
+  background: #b7cce6;
+  color: #191d24;
 }
 
 button:focus-visible,
 a:focus-visible,
 input:focus-visible {
-  outline: 2px solid #4f46e5;
+  outline: 2px solid #315f91;
   outline-offset: 2px;
 }
 
@@ -58,29 +130,39 @@ input[type="range"].fs-range::-webkit-slider-thumb {
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  background: #4f46e5;
+  background: #315f91;
   border: 2.5px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 1px 2px rgba(25, 29, 36, 0.16);
   transition: transform 120ms ease, background-color 120ms ease;
 }
 
 input[type="range"].fs-range::-webkit-slider-thumb:hover {
   transform: scale(1.1);
-  background: #4338ca;
+  background: #244b78;
 }
 
 input[type="range"].fs-range::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  background: #4f46e5;
+  background: #315f91;
   border: 2.5px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 1px 2px rgba(25, 29, 36, 0.16);
   transition: transform 120ms ease;
 }
 
 .tabular {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.font-mono,
+time,
+output,
+.recharts-cartesian-axis-tick-value,
+.recharts-tooltip-item {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1;
 }
 
 @keyframes view-enter {

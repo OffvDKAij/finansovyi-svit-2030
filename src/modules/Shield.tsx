@@ -22,12 +22,16 @@ export function Shield() {
           <h1 className="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">Фінансовий щит</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">Розпізнавайте шахрайські сценарії до натискання кнопки, підпису або переказу.</p>
         </div>
-        <div className="flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex border-b border-slate-300 dark:border-slate-700">
           {([['quiz', 'Квіз'], ['scanner', 'Сканер тексту'], ['spot', 'Spot the Fake']] as [TabId, string][]).map(([id, label]) => (
-            <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className={`rounded-lg px-3 py-2 text-xs font-semibold ${tab === id ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'}`}>{label}</button>
+            <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className={`border-b-2 px-3 py-2 text-xs font-semibold ${tab === id ? 'border-indigo-600 text-indigo-700 dark:text-indigo-300' : 'border-transparent text-slate-600 dark:text-slate-300'}`}>{label}</button>
           ))}
         </div>
       </div>
+      <p className="mt-4 border-l-2 border-amber-500 pl-3 text-xs leading-5 text-slate-600 dark:text-slate-300">
+        Звертайте увагу на прийоми впливу: штучну терміновість і дефіцит, запити кодів,
+        seed-фраз та інших конфіденційних даних.
+      </p>
       {tab === 'quiz' && <Quiz />}
       {tab === 'scanner' && <ScamScanner />}
       {tab === 'spot' && <SpotTheFake />}
@@ -78,7 +82,7 @@ function Quiz() {
     return (
       <div className="mt-6">
         <section className="rounded-3xl border border-slate-200 bg-white p-6 text-center dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-6xl font-extrabold text-indigo-600">{pct}%</p>
+          <p className="tabular text-6xl font-extrabold text-indigo-600">{pct}%</p>
           <p className="mt-2 font-semibold text-slate-900 dark:text-white">{level}</p>
           <p className="mt-2 text-sm text-slate-500">Правильних відповідей: {score} з {QUESTIONS.length}</p>
           <button type="button" onClick={reset} className="mt-5 inline-flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white"><RotateCcw size={16} /> Пройти ще раз</button>
@@ -105,8 +109,11 @@ function Quiz() {
   }
 
   return (
-    <article className="mt-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-      <p className="text-xs text-slate-400">Ситуація {index + 1} з {QUESTIONS.length}</p>
+    <article className="mt-6 rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+      <p className="tabular text-xs text-slate-500">Ситуація {index + 1} з {QUESTIONS.length}</p>
+      <p className="mt-3 border-l-2 border-amber-500 pl-3 text-xs font-semibold text-amber-800 dark:text-amber-300">
+        Прийом впливу: {question.manipulation}
+      </p>
       <p className="mt-3 text-sm font-semibold text-indigo-700 dark:text-indigo-300">{question.situation}</p>
       <p className="mt-4 font-bold text-slate-900 dark:text-white">{question.prompt}</p>
       <div className="mt-3 space-y-2">
@@ -153,7 +160,7 @@ function ScamScanner() {
       </div>
       <aside className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Індикатор ризику</p>
-        <p className={`mt-2 text-5xl font-extrabold ${riskTone}`}>{analysis.risk}/100</p>
+        <p className={`tabular mt-2 text-5xl font-extrabold ${riskTone}`}>{analysis.risk}/100</p>
         <div
           role="meter"
           aria-label="Індикатор збігів ризику"
@@ -242,6 +249,10 @@ function SpotTheFake() {
           </span>
         )}
       </div>
+      <p className="mt-4 border-l-2 border-amber-500 pl-3 text-xs leading-5 text-slate-600 dark:text-slate-300">
+        Перевіряйте, хто створює терміновість, чим обґрунтовує дефіцит і чи просить
+        конфіденційні дані.
+      </p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         {[current.real, current.fake].map((value, index) => (
           <button key={value} type="button" disabled={answered} onClick={() => chooseSpot(index)} className={`rounded-2xl border p-5 font-mono text-sm ${

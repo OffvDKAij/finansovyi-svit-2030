@@ -58,7 +58,13 @@ export function Simulator() {
     const macroValue = params.get('s')
     const profileValue = params.get('profile')
     const currency = currencyValue === 'USD' || currencyValue === 'UAH' ? currencyValue : initial.currency
-    const macro = macroValue === 'calm' || macroValue === 'base' || macroValue === 'stress' ? macroValue : initial.macro
+    const macro =
+      macroValue === 'calm' ||
+      macroValue === 'base' ||
+      macroValue === 'stress' ||
+      macroValue === 'digital'
+        ? macroValue
+        : initial.macro
     const profile: ProfileId =
       profileValue === 'conservative' || profileValue === 'balanced' || profileValue === 'dynamic'
         ? profileValue
@@ -213,7 +219,7 @@ export function Simulator() {
   const rangeBg = (value: number, min: number, max: number) => {
     const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
     return {
-      background: `linear-gradient(to right, #4f46e5 ${pct}%, rgba(148,163,184,0.28) ${pct}%)`,
+      background: `linear-gradient(to right, #315f91 ${pct}%, rgba(143,138,128,0.28) ${pct}%)`,
     }
   }
 
@@ -221,8 +227,11 @@ export function Simulator() {
     <div className="mx-auto max-w-6xl px-4 py-10 pb-16">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
-            Симулятор: фіат vs стейблкоїни vs портфель
+          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">
+            Модель сценаріїв · 2026–2030
+          </p>
+          <h1 className="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">
+            Купівельна спроможність під різними умовами
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
             Порівняйте, як умовна сума змінюється в часі. Повзунки працюють локально в
@@ -245,9 +254,9 @@ export function Simulator() {
             key={item.id}
             type="button"
             onClick={() => applyPreset(item.id)}
-            className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+            className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
               presetId === item.id
-                ? 'bg-indigo-600 text-white shadow-xs'
+                ? 'bg-indigo-700 text-white'
                 : 'border border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
             }`}
           >
@@ -272,7 +281,7 @@ export function Simulator() {
             key={id}
             type="button"
             onClick={() => setProfile(id)}
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${profile === id ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'}`}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${profile === id ? 'bg-indigo-700 text-white' : 'border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'}`}
           >
             {label}
           </button>
@@ -314,7 +323,7 @@ export function Simulator() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[320px_1fr]">
-        <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <label className="text-xs font-semibold uppercase tracking-wide text-slate-400">
             Валюта моделі
           </label>
@@ -334,6 +343,10 @@ export function Simulator() {
               </button>
             ))}
           </div>
+          <p className="mt-3 text-xs leading-5 text-slate-500">
+            Вибір змінює ставки й комісії моделі; режим «З урахуванням інфляції» показує
+            результат у цінах на початок розрахунку.
+          </p>
 
           <Field id="principal-slider" label={`Стартова сума: ${formatMoney(principal, currency)}`}>
             <input
@@ -361,7 +374,7 @@ export function Simulator() {
                     setPrincipal(q)
                     setPresetId(null)
                   }}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
+                  className={`tabular rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
                     principal === q
                       ? 'bg-indigo-600 text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
@@ -407,8 +420,8 @@ export function Simulator() {
             />
           </Field>
 
-          <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-            Сценарій інфляції / технологій
+          <p className="mt-5 border-t border-slate-200 pt-4 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-700">
+            Умови 2030 · порівняйте допущення
           </p>
           <div className="mt-2 space-y-2">
             {(Object.values(MACRO) as typeof MACRO.base[]).map((item) => (
@@ -419,7 +432,7 @@ export function Simulator() {
                   setMacroId(item.id)
                   setPresetId(null)
                 }}
-                className={`w-full rounded-xl border p-3 text-left transition ${
+                className={`w-full rounded-lg border p-3 text-left transition ${
                   macroId === item.id
                     ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/40'
                     : 'border-slate-200 hover:border-slate-300 dark:border-slate-700'
@@ -436,7 +449,7 @@ export function Simulator() {
         </aside>
 
         <div className="space-y-6">
-          <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+          <div className="rounded-3xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
@@ -454,7 +467,7 @@ export function Simulator() {
                   onClick={() => setChartMode('nominal')}
                   className={`rounded-lg px-3 py-1.5 transition ${
                     chartMode === 'nominal'
-                      ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-white'
+                      ? 'bg-white text-slate-900 dark:bg-slate-700 dark:text-white'
                       : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
@@ -465,7 +478,7 @@ export function Simulator() {
                   onClick={() => setChartMode('real')}
                   className={`rounded-lg px-3 py-1.5 transition ${
                     chartMode === 'real'
-                      ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-white'
+                      ? 'bg-white text-slate-900 dark:bg-slate-700 dark:text-white'
                       : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
@@ -477,24 +490,14 @@ export function Simulator() {
             <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData}>
-                  <defs>
-                    <linearGradient id="gradPortfolio" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.18} />
-                      <stop offset="95%" stopColor="#F59E0B" stopOpacity={0} />
-                    </linearGradient>
-                    <linearGradient id="gradStable" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10B981" stopOpacity={0.16} />
-                      <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#94A3B8" strokeOpacity={0.22} />
+                  <CartesianGrid strokeDasharray="2 4" stroke="var(--chart-grid)" />
                   <XAxis
                     dataKey="month"
-                    tick={{ fontSize: 12, fill: '#94A3B8' }}
+                    tick={{ fontSize: 12, fill: 'var(--chart-tick)' }}
                     tickFormatter={(v: number) => `${v} міс.`}
                   />
                   <YAxis
-                    tick={{ fontSize: 12, fill: '#94A3B8' }}
+                    tick={{ fontSize: 12, fill: 'var(--chart-tick)' }}
                     tickFormatter={formatAxisValue}
                     width={48}
                   />
@@ -506,7 +509,7 @@ export function Simulator() {
                       label={{
                         value: `Шок −${Math.round(macro.depegShock * 100)}%`,
                         position: 'insideTopRight',
-                        fill: '#EF4444',
+                        fill: '#934949',
                         fontSize: 11,
                       }}
                     />
@@ -516,7 +519,7 @@ export function Simulator() {
                       if (!active || !payload?.length) return null
                       const monthNum = Number(label ?? 0)
                       return (
-                        <div className="rounded-2xl border border-slate-200 bg-white/95 p-3 text-xs shadow-lg backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/95">
+                        <div className="rounded-xl border border-slate-300 bg-white p-3 text-xs dark:border-slate-700 dark:bg-slate-900">
                           <p className="mb-1.5 font-semibold text-slate-900 dark:text-white">
                             Місяць {monthNum}
                             {monthNum > 0 ? ` (${formatMonths(monthNum)})` : ''}
@@ -561,7 +564,7 @@ export function Simulator() {
                     type="monotone"
                     dataKey={chartMode === 'nominal' ? 'paidIn' : 'paidInReal'}
                     name="Внесено"
-                    stroke="#64748B"
+                    stroke="#8F8A80"
                     strokeWidth={1.5}
                     strokeDasharray="4 4"
                     fill="none"
@@ -576,13 +579,7 @@ export function Simulator() {
                       name={TRACK_META[id].short}
                       stroke={TRACK_META[id].color}
                       strokeWidth={2.2}
-                      fill={
-                        id === 'portfolio'
-                          ? 'url(#gradPortfolio)'
-                          : id === 'stable'
-                            ? 'url(#gradStable)'
-                            : 'none'
-                      }
+                      fill="none"
                       hide={Boolean(hiddenLines[id])}
                       dot={false}
                     />
@@ -592,7 +589,7 @@ export function Simulator() {
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-400 dark:border-slate-800">
@@ -737,7 +734,7 @@ function KpiCard({
   }[tone]
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
       <p className="text-xs font-medium text-slate-500">{label}</p>
       <p className={`tabular mt-1.5 text-xl font-extrabold ${valueTone}`}>{value}</p>
       <p className="mt-1 truncate text-[11px] text-slate-400">{hint}</p>

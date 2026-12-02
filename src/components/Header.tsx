@@ -19,7 +19,7 @@ type Props = {
 
 function BrandShield() {
   return (
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 shadow-xs">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-700">
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
         <path
           d="M12 3.5l6.5 2.6v4.9c0 4.2-2.7 7-6.5 8.4-3.8-1.4-6.5-4.2-6.5-8.4V6.1L12 3.5z"
@@ -27,7 +27,7 @@ function BrandShield() {
         />
         <path
           d="M9.6 11.7l1.6 1.6 3.2-3.4"
-          stroke="#10B981"
+          stroke="#47745B"
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -46,7 +46,7 @@ export function Header({ view, onView, dark, onToggleTheme, onAbout }: Props) {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/85">
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
         <button type="button" onClick={() => go('home')} className="flex items-center gap-2.5 text-left">
           <BrandShield />
@@ -58,7 +58,7 @@ export function Header({ view, onView, dark, onToggleTheme, onAbout }: Props) {
           </span>
         </button>
 
-        <nav className="hidden items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/80 p-1 md:flex dark:border-slate-800 dark:bg-slate-900/80">
+        <nav className="hidden items-center gap-1 md:flex">
           {NAV.map((item) => {
             const Icon = item.icon
             const active = view === item.id
@@ -67,10 +67,10 @@ export function Header({ view, onView, dark, onToggleTheme, onAbout }: Props) {
                 key={item.id}
                 type="button"
                 onClick={() => go(item.id)}
-                className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
+                className={`flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition ${
                   active
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+                    ? 'border-indigo-600 text-indigo-700 dark:text-indigo-300'
+                    : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                 }`}
               >
                 <Icon size={14} />
@@ -84,9 +84,9 @@ export function Header({ view, onView, dark, onToggleTheme, onAbout }: Props) {
           <button
             type="button"
             onClick={onAbout}
-            className="hidden rounded-full border border-slate-200 px-3.5 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 sm:inline"
+            className="hidden rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-indigo-500 hover:text-indigo-700 dark:border-slate-700 dark:text-slate-200 dark:hover:text-indigo-300 sm:inline"
           >
-            Про проєкт
+            Для журі
           </button>
           <button
             type="button"
@@ -132,7 +132,7 @@ export function Header({ view, onView, dark, onToggleTheme, onAbout }: Props) {
               }}
               className="rounded-xl px-3 py-2 text-left text-sm font-medium text-slate-700 dark:text-slate-200"
             >
-              Про проєкт та методологію
+              Для журі · про проєкт і методологію
             </button>
           </div>
         </div>

@@ -48,7 +48,7 @@ export function Pulse() {
                 aria-label={`Показати ${year} рік`}
                 className={`relative z-10 flex h-10 min-w-10 items-center justify-center rounded-full px-2.5 text-xs font-bold transition ${
                   era === year
-                    ? 'bg-indigo-600 text-white shadow-lg'
+                    ? 'tabular bg-indigo-700 text-white'
                     : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-indigo-300 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-600'
                 }`}
               >
@@ -94,13 +94,13 @@ export function Pulse() {
                     key={year}
                     type="button"
                     onClick={() => setEra(year)}
-                    className={`rounded-xl p-2 text-left transition ${
+                    className={`rounded-lg p-2 text-left transition ${
                       year === era
                         ? 'bg-indigo-50 text-indigo-800 ring-1 ring-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-100 dark:ring-indigo-800'
                         : 'bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800'
                     }`}
                   >
-                    <span className="block font-semibold">{year}</span>
+                    <span className="tabular block font-semibold">{year}</span>
                     <span className="mt-1 block leading-4">{track.points[year].headline}</span>
                   </button>
                 ))}

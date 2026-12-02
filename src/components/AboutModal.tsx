@@ -58,7 +58,7 @@ export function AboutModal({ open, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/55 p-0 sm:items-center sm:p-6"
       onClick={onClose}
       role="presentation"
     >
@@ -68,7 +68,7 @@ export function AboutModal({ open, onClose }: Props) {
         aria-labelledby="about-title"
         ref={dialogRef}
         tabIndex={-1}
-        className="max-h-[92svh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:rounded-3xl sm:p-8"
+        className="max-h-[92svh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900 sm:rounded-3xl sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-6 flex items-start justify-between gap-4">
@@ -123,6 +123,28 @@ export function AboutModal({ open, onClose }: Props) {
           </section>
 
           <section>
+            <h3 className="font-semibold text-slate-900 dark:text-white">Короткий маршрут для журі</h3>
+            <ol className="mt-2 grid gap-2 sm:grid-cols-2">
+              <li className="border-l-2 border-indigo-600 pl-3">
+                <span className="font-semibold text-slate-900 dark:text-slate-100">01 · Навігатор</span>
+                <span className="block text-xs">Почніть із життєвої фінансової задачі.</span>
+              </li>
+              <li className="border-l-2 border-indigo-600 pl-3">
+                <span className="font-semibold text-slate-900 dark:text-slate-100">02 · Симулятор</span>
+                <span className="block text-xs">Порівняйте інфляцію, внески й цифрові комісії.</span>
+              </li>
+              <li className="border-l-2 border-indigo-600 pl-3">
+                <span className="font-semibold text-slate-900 dark:text-slate-100">03 · Фінансовий щит</span>
+                <span className="block text-xs">Розберіть маніпуляції та потренуйте перевірку.</span>
+              </li>
+              <li className="border-l-2 border-indigo-600 pl-3">
+                <span className="font-semibold text-slate-900 dark:text-slate-100">04 · Пульс 2030</span>
+                <span className="block text-xs">Відрізніть фактичний контекст від сценарних гіпотез.</span>
+              </li>
+            </ol>
+          </section>
+
+          <section>
             <h3 className="font-semibold text-slate-900 dark:text-white">Як працюють моделі</h3>
             <ul className="mt-1 list-disc space-y-1 pl-5">
               <li>
@@ -169,10 +191,10 @@ export function AboutModal({ open, onClose }: Props) {
               Немає бекенду, облікових записів чи аналітики ідентифікації. Введений текст і
               параметри розрахунків обробляються на 100% локально в браузері та нікуди не
               надсилаються сервісом. Налаштування теми зберігається в localStorage. Сторінка
-              завантажує статичні файли з GitHub Pages і шрифти Google Fonts; постачальники
-              цих ресурсів можуть отримувати стандартні технічні дані запиту, наприклад
-              IP-адресу та відомості про браузер. Не вводьте картки, телефони, паспорти чи
-              seed-фрази.
+              завантажує статичні файли з GitHub Pages; хостинг може отримувати стандартні
+              технічні дані запиту, наприклад IP-адресу та відомості про браузер.
+              Використовуються системні шрифти пристрою. Не вводьте картки, телефони,
+              паспорти чи seed-фрази.
             </p>
           </section>
 

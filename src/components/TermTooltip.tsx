@@ -58,7 +58,7 @@ export function TermTooltip({ term, children }: Props) {
       {open && (
         <span
           role="tooltip"
-          className="absolute left-0 top-full z-30 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-3 text-left text-xs leading-5 text-slate-600 shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 sm:left-1/2 sm:w-72 sm:-translate-x-1/2"
+          className="absolute left-0 top-full z-30 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-300 bg-white p-3 text-left text-xs leading-5 text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 sm:left-1/2 sm:w-72 sm:-translate-x-1/2"
         >
           {text}
         </span>

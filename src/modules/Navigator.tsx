@@ -27,19 +27,14 @@ export function Navigator({ onView, onTour }: Props) {
   const cta = GOAL_CTA[goal.id]
 
   return (
-    <div className="relative overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[440px] bg-[radial-gradient(ellipse_65%_55%_at_20%_0%,rgba(79,70,229,0.12),transparent),radial-gradient(ellipse_55%_45%_at_85%_10%,rgba(16,185,129,0.10),transparent)] dark:bg-[radial-gradient(ellipse_65%_55%_at_20%_0%,rgba(79,70,229,0.22),transparent),radial-gradient(ellipse_55%_45%_at_85%_10%,rgba(16,185,129,0.14),transparent)]"
-      />
-
+    <div>
       <div className="mx-auto max-w-6xl px-4 pb-16">
-        <section className="grid gap-10 py-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-14">
+        <section className="grid gap-10 border-b border-slate-200 py-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-14 dark:border-slate-800">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-indigo-50/90 px-3 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300">
+            <span className="inline-flex items-center gap-2 border-l-2 border-indigo-600 pl-3 py-1 text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">
               Освітній навігатор · 2026–2030
             </span>
-            <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-5xl">
+            <h1 className="mt-4 max-w-2xl text-4xl font-extrabold leading-[1.05] text-slate-900 dark:text-white sm:text-6xl">
               Фінансовий світ 2030
             </h1>
             <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300">
@@ -53,7 +48,7 @@ export function Navigator({ onView, onTour }: Props) {
               <button
                 type="button"
                 onClick={() => onView('simulator')}
-                className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
+                className="inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-600"
               >
                 Симулятор сценаріїв
                 <ArrowRight size={16} />
@@ -61,14 +56,14 @@ export function Navigator({ onView, onTour }: Props) {
               <button
                 type="button"
                 onClick={() => onView('shield')}
-                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 shadow-xs transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-500"
               >
                 Тренажер безпеки
               </button>
               <button
                 type="button"
                 onClick={() => onView('pulse')}
-                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 shadow-xs transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-500"
               >
                 Пульс 2030
               </button>
@@ -76,38 +71,38 @@ export function Navigator({ onView, onTour }: Props) {
                 <button
                   type="button"
                   onClick={onTour}
-                  className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-5 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300"
+                  className="inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-5 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300"
                 >
-                  Експрес-тур за 60 секунд
+                  Маршрут для журі · 60 сек
                 </button>
               )}
             </div>
           </div>
 
           <div className="space-y-4">
-            <div className="rounded-3xl border border-slate-200/90 bg-white/95 p-5 shadow-sm backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95">
+            <div className="border border-slate-300 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                   На горизонті 2030
                 </p>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <span className="tabular border border-slate-200 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:text-slate-300">
                   3 базові орієнтири
                 </span>
               </div>
               <ul className="mt-4 space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
-                <li className="flex items-start gap-3 rounded-2xl bg-slate-50 p-3 dark:bg-slate-800/70">
+                <li className="flex items-start gap-3 border-t border-slate-200 py-3 dark:border-slate-800">
                   <Clock size={17} className="mt-0.5 shrink-0 text-indigo-600 dark:text-indigo-400" />
                   <div>
-                    <span className="mr-2 rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                    <span className="tabular mr-2 border border-indigo-200 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
                       24/7
                     </span>
                     Платежі стають миттєвими — помилки теж.
                   </div>
                 </li>
-                <li className="flex items-start gap-3 rounded-2xl bg-slate-50 p-3 dark:bg-slate-800/70">
+                <li className="flex items-start gap-3 border-t border-slate-200 py-3 dark:border-slate-800">
                   <Lock size={17} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
                   <div>
-                    <span className="mr-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                    <span className="mr-2 border border-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:border-amber-900 dark:text-amber-300">
                       Custodial vs Self
                     </span>
                     Доларовий шар доступніший, але{' '}
@@ -115,10 +110,10 @@ export function Navigator({ onView, onTour }: Props) {
                     зникає.
                   </div>
                 </li>
-                <li className="flex items-start gap-3 rounded-2xl bg-emerald-50 p-3 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100">
+                <li className="flex items-start gap-3 border-t border-slate-200 py-3 text-emerald-900 dark:border-slate-800 dark:text-emerald-100">
                   <ShieldCheck size={17} className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                   <div>
-                    <span className="mr-2 rounded bg-emerald-200/70 px-1.5 py-0.5 text-[10px] font-bold text-emerald-900 dark:bg-emerald-900 dark:text-emerald-200">
+                    <span className="tabular mr-2 border border-emerald-300 px-1.5 py-0.5 text-[10px] font-bold text-emerald-900 dark:border-emerald-800 dark:text-emerald-200">
                       5-sec check
                     </span>
                     Найдешевший захист — навичка перевірити домен, мережу й обіцянку «гарантованого %».
@@ -130,7 +125,7 @@ export function Navigator({ onView, onTour }: Props) {
             <button
               type="button"
               onClick={() => onView('simulator')}
-              className="group flex w-full items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-left shadow-xs transition hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
+              className="group flex w-full items-center justify-between gap-4 border border-slate-300 bg-white px-5 py-3.5 text-left transition hover:border-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-indigo-400"
             >
               <div className="flex items-center gap-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400">
@@ -167,9 +162,9 @@ export function Navigator({ onView, onTour }: Props) {
                   key={item.id}
                   type="button"
                   onClick={() => setGoalId(item.id)}
-                  className={`rounded-2xl border p-4 text-left transition ${
+                  className={`border p-4 text-left transition ${
                     active
-                      ? 'border-indigo-600 bg-indigo-50 shadow-sm dark:bg-indigo-950/40'
+                      ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/40'
                       : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900'
                   }`}
                 >
@@ -181,7 +176,7 @@ export function Navigator({ onView, onTour }: Props) {
             })}
           </div>
 
-          <div className="mt-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+          <div className="mt-6 border border-slate-300 bg-white p-5 dark:border-slate-700 dark:bg-slate-900 sm:p-8">
             <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{goal.summary}</p>
 
             <ol className="mt-6 grid gap-4 md:grid-cols-3">
