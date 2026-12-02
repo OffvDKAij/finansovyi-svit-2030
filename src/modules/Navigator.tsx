@@ -19,16 +19,17 @@ const GOAL_CTA: Record<GoalId, { label: string; view: View }> = {
 type Props = {
   onView: (view: View) => void
   onTour?: () => void
+  onJuryDemo?: () => void
 }
 
-export function Navigator({ onView, onTour }: Props) {
+export function Navigator({ onView, onTour, onJuryDemo }: Props) {
   const [goalId, setGoalId] = useState<GoalId>('inflate')
   const goal = GOALS.find((g) => g.id === goalId) ?? GOALS[0]
   const cta = GOAL_CTA[goal.id]
 
   return (
     <div>
-      <div className="mx-auto max-w-6xl px-4 pb-16">
+      <div className="mx-auto min-w-0 max-w-6xl px-4 pb-16">
         <section className="grid gap-10 border-b border-slate-200 py-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-14 dark:border-slate-800">
           <div>
             <span className="inline-flex items-center gap-2 border-l-2 border-indigo-600 pl-3 py-1 text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">
@@ -73,7 +74,17 @@ export function Navigator({ onView, onTour }: Props) {
                   onClick={onTour}
                   className="inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-5 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300"
                 >
-                  Маршрут для журі · 60 сек
+                  Маршрут для журі · 2–3 хв
+                </button>
+              )}
+              {onJuryDemo && (
+                <button
+                  type="button"
+                  onClick={onJuryDemo}
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-indigo-400"
+                >
+                  Відкрити демо-сценарій
+                  <ArrowRight size={16} />
                 </button>
               )}
             </div>
@@ -179,7 +190,10 @@ export function Navigator({ onView, onTour }: Props) {
           <div className="mt-6 border border-slate-300 bg-white p-5 dark:border-slate-700 dark:bg-slate-900 sm:p-8">
             <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{goal.summary}</p>
 
-            <ol className="mt-6 grid gap-4 md:grid-cols-3">
+            <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Ваш маршрут: розібрати задачу → порівняти варіанти → зробити безпечний наступний крок
+            </p>
+            <ol className="mt-3 grid gap-4 md:grid-cols-3">
               {goal.steps.map((step, i) => (
                 <li key={step.title} className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
                   <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Крок {i + 1}</p>
@@ -189,7 +203,7 @@ export function Navigator({ onView, onTour }: Props) {
               ))}
             </ol>
 
-            <div className="mt-8 overflow-x-auto">
+            <div className="mt-8 w-full min-w-0 max-w-full overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400 dark:border-slate-700">

@@ -44,6 +44,13 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const openJuryDemo = () => {
+    window.location.hash =
+      'simulator?p=25000&m=4000&t=24&c=UAH&s=base&profile=balanced&st=i,p,c'
+    setView('simulator')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   return (
     <div className="flex min-h-svh flex-col bg-[#FAF8F5] text-slate-900 dark:bg-[#0E1116] dark:text-slate-100">
       <Header
@@ -53,8 +60,14 @@ export default function App() {
         onToggleTheme={() => setDark((v) => !v)}
         onAbout={() => setAbout(true)}
       />
-      <main key={view} className="animate-view flex-1">
-        {view === 'home' && <Navigator onView={onView} onTour={() => setTourStep(0)} />}
+      <main key={view} className="animate-view min-w-0 flex-1">
+        {view === 'home' && (
+          <Navigator
+            onView={onView}
+            onTour={() => setTourStep(0)}
+            onJuryDemo={openJuryDemo}
+          />
+        )}
         {view === 'simulator' && (
           <Suspense
             fallback={
@@ -63,7 +76,7 @@ export default function App() {
               </div>
             }
           >
-            <Simulator />
+            <Simulator onView={onView} />
           </Suspense>
         )}
         {view === 'shield' && <Shield />}
@@ -73,21 +86,21 @@ export default function App() {
       <AboutModal open={about} onClose={() => setAbout(false)} />
       {tourStep !== null && (
         <div className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-indigo-200 bg-white p-5 dark:border-indigo-800 dark:bg-slate-900" role="dialog" aria-label="Маршрут для журі">
-          <p className="tabular text-xs font-bold uppercase tracking-wider text-indigo-600">Маршрут для журі · {tourStep + 1}/4</p>
+          <p className="tabular text-xs font-bold uppercase tracking-wider text-indigo-600">Маршрут для журі · 2–3 хв · {tourStep + 1}/4</p>
           <h2 className="mt-1 text-lg font-bold text-slate-900 dark:text-white">
             {[
-              'Виберіть життєву задачу',
-              'Порівняйте сценарії й інфляцію',
-              'Пройдіть антифрод-тренажер',
-              'Перегляньте методологію й приватність',
+              'Почніть із життєвої фінансової задачі · 30 с',
+              'Змініть припущення та порівняйте купівельну спроможність · 60 с',
+              'Розберіть прийом маніпуляції в антифрод-тренажері · 45 с',
+              'Перевірте методологію, джерела й обмеження · 30 с',
             ][tourStep]}
           </h2>
           <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
             {[
-              'Навігатор показує різницю між традиційним і цифровим шляхом.',
-              'Симулятор змінює графіки та ризики за параметрами користувача.',
-              'Квіз, сканер тексту й гра розвивають практичні навички перевірки.',
-              'У модальному вікні зазначено формули, стек і роль генеративного ШІ.',
+              'Подивіться, для кого створено проєкт і з якої проблеми він починається.',
+              'Відкрийте демо-сценарій або змініть припущення; цифри є моделлю, а не прогнозом.',
+              'Знайдіть терміновість, підміну чи запит секрету та виберіть безпечну дію.',
+              'У розділі «Для журі» є формули, джерела, обмеження та роль генеративного ШІ.',
             ][tourStep]}
           </p>
           <div className="mt-4 flex justify-between gap-2">
@@ -100,8 +113,12 @@ export default function App() {
                   setAbout(true)
                   return
                 }
-                const nextView: View[] = ['home', 'simulator', 'shield', 'pulse']
-                onView(nextView[tourStep])
+                if (tourStep === 1) {
+                  openJuryDemo()
+                } else {
+                  const nextView: View[] = ['home', 'simulator', 'shield', 'pulse']
+                  onView(nextView[tourStep])
+                }
                 setTourStep((value) => (value === null ? null : value + 1))
               }}
               className="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white"

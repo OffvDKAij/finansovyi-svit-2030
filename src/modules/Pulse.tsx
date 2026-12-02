@@ -7,9 +7,15 @@ export function Pulse() {
   const [era, setEra] = useState<Era>(2026)
   const [technical, setTechnical] = useState(false)
   const progressPct = era === 2015 ? 0 : era === 2026 ? 50 : 100
+  const eraStatus =
+    era === 2015
+      ? 'Історичний контекст'
+      : era === 2026
+        ? 'Контекст і джерела станом на 2026'
+        : 'Сценарна гіпотеза, не прогноз'
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 pb-16">
+    <div className="mx-auto min-w-0 max-w-6xl px-4 py-10 pb-16">
       <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">Пульс 2030</h1>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
         Еволюція грошей: платежі, зберігання цінності, регулювання та роль ШІ. Це навчальна
@@ -60,9 +66,18 @@ export function Pulse() {
         <p className="mt-4 text-center text-sm font-medium text-slate-700 dark:text-slate-200">
           Зараз на шкалі: <span className="text-indigo-600 dark:text-indigo-400">{era}</span>
         </p>
+        <p
+          className={`mt-2 text-center text-xs font-semibold ${
+            era === 2030
+              ? 'text-amber-800 dark:text-amber-300'
+              : 'text-slate-500 dark:text-slate-400'
+          }`}
+        >
+          {eraStatus}
+        </p>
       </div>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
+      <div className="mt-6 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
         {PULSE_TRACKS.map((track) => {
           const point = track.points[era]
           return (

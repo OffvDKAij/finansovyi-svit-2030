@@ -135,6 +135,19 @@ function Quiz() {
       {picked && (
         <div className="mt-5 space-y-3">
           <Callout title="Чому це небезпечно" tone={selected?.correct ? 'ok' : 'bad'}>{question.why}</Callout>
+          <div className="border-l-2 border-amber-500 bg-amber-50/70 p-4 text-sm dark:bg-amber-950/20">
+            <p className="text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-300">
+              Пауза перед дією · 3 перевірки
+            </p>
+            <ol className="mt-2 grid gap-1 text-xs leading-5 text-slate-700 dark:text-slate-200 sm:grid-cols-3">
+              <li><span className="font-semibold">1. Джерело.</span> Відкрийте офіційний канал самостійно.</li>
+              <li><span className="font-semibold">2. Адреса.</span> Перевірте повний домен, мережу й реквізити.</li>
+              <li><span className="font-semibold">3. Запит.</span> Не передавайте секрети, коди чи гроші під тиском.</li>
+            </ol>
+            <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
+              Якщо повідомлення створює терміновість або страх — зупиніться й звірте його іншим каналом.
+            </p>
+          </div>
           <Callout title="Розпізнай за 5 секунд" tone="info">{question.fiveSeconds}</Callout>
           <ol className="list-decimal space-y-1 rounded-2xl bg-slate-50 py-3 pl-8 pr-4 text-sm text-slate-700 dark:bg-slate-800/70 dark:text-slate-200">{question.action.map((step) => <li key={step}>{step}</li>)}</ol>
           <button type="button" onClick={next} className="rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white">{index === QUESTIONS.length - 1 ? 'Показати результат' : 'Далі'}</button>
@@ -153,7 +166,7 @@ function ScamScanner() {
       ? 'text-amber-600'
       : 'text-indigo-600'
   return (
-    <section className="mt-6 grid gap-5 lg:grid-cols-[1fr_280px]">
+    <section className="mt-6 grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
       <div className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap gap-2">{EXAMPLES.map((item) => <button key={item.label} type="button" onClick={() => setText(item.text)} className="rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300">{item.label}</button>)}</div>
         <label className="mt-4 block"><span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Вставте текст листа або повідомлення</span><textarea value={text} onChange={(event) => setText(event.target.value)} rows={7} className="mt-2 w-full resize-y rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm outline-none focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-950" /></label>

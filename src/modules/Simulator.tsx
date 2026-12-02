@@ -32,6 +32,7 @@ import {
   type TrackId,
 } from '../lib/finance'
 import { formatMoney, formatMonths, formatPct } from '../lib/format'
+import type { View } from '../types'
 
 type ChartMode = 'nominal' | 'real'
 type LineKey = TrackId | 'paidIn'
@@ -47,7 +48,7 @@ const STRESS_OPTIONS: { id: StressKey; title: string; short: string }[] = [
   {
     id: 'contributionPause',
     title: `Пауза у внесках на ${STRESS_ASSUMPTIONS.contributionPauseMonths} міс.`,
-    short: 'Пропуск внесків у середині строку.',
+    short: 'Пропуск до шести внесків у середині строку.',
   },
   {
     id: 'digitalFees',
@@ -60,6 +61,12 @@ const STRESS_BUFFERS: Record<StressKey, string> = {
   inflationShock: 'Резерв на 3–6 місяців необхідних витрат і перегляд бюджету.',
   contributionPause: 'Гнучкий бюджет і регулярні внески посильного розміру без боргу.',
   digitalFees: 'Порівнюйте повні комісії; зберігайте резерв ліквідності поза цифровим активом.',
+}
+
+const STRESS_IMPACTS: Record<StressKey, string> = {
+  inflationShock: 'тимчасово підвищує інфляцію посеред горизонту',
+  contributionPause: 'пропускає до шести запланованих регулярних внесків у середині строку',
+  digitalFees: 'збільшує комісії цифрової частки та зменшує її модельну дохідність',
 }
 
 const PROFILE_WEIGHTS: Record<ProfileId, { conservative: number; stable: number; growth: number }> = {
@@ -76,7 +83,7 @@ function formatAxisValue(value: number): string {
   return `${Math.round(value / 1000)}k`
 }
 
-export function Simulator() {
+export function Simulator({ onView }: { onView: (view: View) => void }) {
   const initial = PRESETS[0]
   const linked = (() => {
     const queryText = window.location.hash.split('?')[1]
@@ -275,7 +282,7 @@ export function Simulator() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 pb-16">
+    <div className="mx-auto min-w-0 max-w-6xl px-4 py-10 pb-16">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">
@@ -347,7 +354,7 @@ export function Simulator() {
         </button>
       </div>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
           label="Усього внесено на рахунок"
           value={formatMoney(result.paidIn, currency)}
@@ -414,6 +421,11 @@ export function Simulator() {
             </label>
           ))}
         </fieldset>
+        <p className="mt-2 text-xs leading-5 text-slate-500">
+          Умовні припущення: інфляція +8 в.п. на строк до 18 місяців, пауза внесків на
+          6 місяців (або весь горизонт, якщо він коротший), комісії +4 в.п. і дохідність
+          цифрової частки −2 в.п. Фактори застосовуються до вибраної моделі, а не до прогнозу.
+        </p>
 
         <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto_1fr_auto] sm:items-center">
           <div>
@@ -444,18 +456,32 @@ export function Simulator() {
         </div>
 
         <p className="mt-3 text-xs leading-5 text-slate-600 dark:text-slate-300">
-          {activeStressFactors.length
-            ? `На результат вплинули: ${activeStressFactors.map(({ short }) => short.toLowerCase()).join('; ')}.`
-            : 'Увімкніть один або кілька факторів, щоб порівняти змодельований результат із базовим.'}
-          {' '}Можливі буфери: {activeStressFactors.length
-            ? activeStressFactors.map(({ id }) => STRESS_BUFFERS[id]).join(' ')
-            : 'резерв ліквідності, посильні регулярні внески та перевірка повної вартості інструменту.'}
-          {' '}Це умовний тест, не прогноз і не гарантія результату.
+          {activeStressFactors.length ? (
+            <>
+              У цій моделі {activeStressFactors.map(({ id }) => STRESS_IMPACTS[id]).join('; ')}.
+              {' '}Це змінює реальний результат портфеля на{' '}
+              <span className="tabular font-semibold">
+                {formatMoney(Math.abs(stressTest.difference), currency)} ({stressTest.differencePct > 0 ? '+' : stressTest.differencePct < 0 ? '−' : ''}{formatPct(Math.abs(stressTest.differencePct))})
+              </span>{' '}
+              проти бази. Буфери: {activeStressFactors.map(({ id }) => STRESS_BUFFERS[id]).join(' ')}
+              {' '}Це навчальна модель, не прогноз.
+            </>
+          ) : (
+            <>Увімкніть фактор, щоб побачити його модельний вплив. Для стійкості допомагають резерв ліквідності, посильні внески й перевірка повної вартості інструменту.</>
+          )}
         </p>
+        <button
+          type="button"
+          onClick={() => onView('shield')}
+          className="mt-3 inline-flex items-center gap-1.5 border-b border-indigo-300 pb-0.5 text-xs font-semibold text-indigo-700 hover:border-indigo-600 dark:text-indigo-300"
+        >
+          Наступний крок: перевірити фінансові ризики
+          <ArrowRightLeft size={13} />
+        </button>
       </section>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[320px_1fr]">
-        <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+      <div className="mt-6 grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+        <aside className="h-fit min-w-0 rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <label className="text-xs font-semibold uppercase tracking-wide text-slate-400">
             Валюта моделі
           </label>
@@ -467,7 +493,7 @@ export function Simulator() {
                 onClick={() => switchCurrency(c)}
                 className={`rounded-xl py-2 text-sm font-semibold transition ${
                   currency === c
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                    ? 'bg-indigo-700 text-white'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                 }`}
               >
@@ -580,8 +606,8 @@ export function Simulator() {
           </div>
         </aside>
 
-        <div className="space-y-6">
-          <div className="rounded-3xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+        <div className="min-w-0 space-y-6">
+          <div className="min-w-0 rounded-3xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
@@ -619,7 +645,7 @@ export function Simulator() {
               </div>
             </div>
 
-            <div className="h-72">
+            <div className="h-72 min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData}>
                   <CartesianGrid strokeDasharray="2 4" stroke="var(--chart-grid)" />
@@ -721,7 +747,7 @@ export function Simulator() {
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <div className="w-full min-w-0 max-w-full overflow-x-auto rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-400 dark:border-slate-800">
@@ -866,7 +892,7 @@ function KpiCard({
   }[tone]
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+    <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
       <p className="text-xs font-medium text-slate-500">{label}</p>
       <p className={`tabular mt-1.5 text-xl font-extrabold ${valueTone}`}>{value}</p>
       <p className="mt-1 truncate text-[11px] text-slate-400">{hint}</p>
