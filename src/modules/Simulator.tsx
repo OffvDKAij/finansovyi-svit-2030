@@ -21,11 +21,13 @@ import {
   clampAndStep,
   compareTransferRails,
   NO_STRESS,
+  PORTFOLIO_PROFILES,
   risksFor,
   STRESS_ASSUMPTIONS,
   simulateStressTest,
   type Currency,
   type MacroId,
+  type PortfolioProfileId,
   type SeriesPoint,
   type StressFactors,
   type TrackId,
@@ -35,7 +37,6 @@ import type { View } from '../types'
 
 type ChartMode = 'nominal' | 'real'
 type LineKey = TrackId | 'paidIn'
-type ProfileId = 'conservative' | 'balanced' | 'dynamic'
 type StressKey = keyof StressFactors
 
 const STRESS_OPTIONS: { id: StressKey; title: string; short: string }[] = [
@@ -68,12 +69,6 @@ const STRESS_IMPACTS: Record<StressKey, string> = {
   digitalFees: 'збільшує комісії цифрової частки та зменшує її модельну дохідність',
 }
 
-const PROFILE_WEIGHTS: Record<ProfileId, { conservative: number; stable: number; growth: number }> = {
-  conservative: { conservative: 0.70, stable: 0.25, growth: 0.05 },
-  balanced: { conservative: 0.40, stable: 0.40, growth: 0.20 },
-  dynamic: { conservative: 0.20, stable: 0.45, growth: 0.35 },
-}
-
 function formatAxisValue(value: number): string {
   if (value === 0) return '0'
   const abs = Math.abs(value)
@@ -99,7 +94,7 @@ export function Simulator({ onView }: { onView: (view: View) => void }) {
       macroValue === 'digital'
         ? macroValue
         : initial.macro
-    const profile: ProfileId =
+    const profile: PortfolioProfileId =
       profileValue === 'conservative' || profileValue === 'balanced' || profileValue === 'dynamic'
         ? profileValue
         : 'balanced'
@@ -131,7 +126,7 @@ export function Simulator({ onView }: { onView: (view: View) => void }) {
   const [chartMode, setChartMode] = useState<ChartMode>('nominal')
   const [hiddenLines, setHiddenLines] = useState<Partial<Record<LineKey, boolean>>>({})
   const [transferAmount, setTransferAmount] = useState(1000)
-  const [profile, setProfile] = useState<ProfileId>(linked?.profile ?? 'balanced')
+  const [profile, setProfile] = useState<PortfolioProfileId>(linked?.profile ?? 'balanced')
   const [stressFactors, setStressFactors] = useState<StressFactors>(linked?.stress ?? NO_STRESS)
   const [shared, setShared] = useState(false)
 
@@ -190,7 +185,7 @@ export function Simulator({ onView }: { onView: (view: View) => void }) {
   const stressTest = useMemo(
     () =>
       simulateStressTest(
-        { principal, monthly, months, currency, macro, weights: PROFILE_WEIGHTS[profile] },
+        { principal, monthly, months, currency, macro, weights: PORTFOLIO_PROFILES[profile].weights },
         stressFactors,
       ),
     [principal, monthly, months, currency, macro, profile, stressFactors],
@@ -329,18 +324,14 @@ export function Simulator({ onView }: { onView: (view: View) => void }) {
       {preset && <p className="mt-2 text-xs text-slate-500">{preset.description}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <span className="text-xs font-semibold text-slate-500">Профіль портфеля</span>
-        {([
-          ['conservative', 'Обережний'],
-          ['balanced', 'Збалансований'],
-          ['dynamic', 'Динамічний'],
-        ] as [ProfileId, string][]).map(([id, label]) => (
+        {(Object.keys(PORTFOLIO_PROFILES) as PortfolioProfileId[]).map((id) => (
           <button
             key={id}
             type="button"
             onClick={() => setProfile(id)}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${profile === id ? 'bg-indigo-700 text-white' : 'border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'}`}
           >
-            {label}
+            {PORTFOLIO_PROFILES[id].label}
           </button>
         ))}
         <button
@@ -352,6 +343,16 @@ export function Simulator({ onView }: { onView: (view: View) => void }) {
           {shared ? 'Посилання скопійовано' : 'Поділитися сценарієм'}
         </button>
       </div>
+      <p className="mt-2 max-w-4xl text-xs leading-5 text-slate-500">
+        Частки профілю:{' '}
+        {formatPct(PORTFOLIO_PROFILES[profile].weights.conservative * 100, 0)} консервативний кошик,{' '}
+        {formatPct(PORTFOLIO_PROFILES[profile].weights.stable * 100, 0)} доларовий шар і{' '}
+        {formatPct(PORTFOLIO_PROFILES[profile].weights.growth * 100, 0)} волатильна частка.
+        Премія волатильної частки до консервативного кошика:{' '}
+        {macro.growthExtra > 0 ? '+' : macro.growthExtra < 0 ? '−' : ''}
+        {formatPct(Math.abs(macro.growthExtra) * 100)} в.п. У стрес-сценарії премія може бути
+        від’ємною, а разовий депег-шок залежить від ваги доларового шару. Це модель, не прогноз.
+      </p>
 
       <div className="mt-6 grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
@@ -835,10 +836,10 @@ export function Simulator({ onView }: { onView: (view: View) => void }) {
                   >
                     <p className="text-xs font-semibold text-slate-500">{rail.title}</p>
                     <p className="tabular mt-1 text-xl font-extrabold text-slate-900 dark:text-white">
-                      {formatMoney(rail.netUsd, 'USD')}
+                      {formatMoney(rail.netUsd, 'USD', 2)}
                     </p>
                     <p className="tabular text-xs text-red-600 dark:text-red-400">
-                      Втрати: −{formatMoney(rail.feeTotal, 'USD')} · {rail.speed}
+                      Втрати: −{formatMoney(rail.feeTotal, 'USD', 2)} · {rail.speed}
                     </p>
                     <p className="mt-2 text-[11px] leading-4 text-slate-500">{rail.riskNote}</p>
                   </div>

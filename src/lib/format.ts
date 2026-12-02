@@ -1,8 +1,11 @@
-export function formatMoney(value: number, currency: 'UAH' | 'USD'): string {
-  const abs = Math.abs(value)
+export function formatMoney(
+  value: number,
+  currency: 'UAH' | 'USD',
+  fractionDigits: 0 | 2 = 0,
+): string {
   const formatted = new Intl.NumberFormat('uk-UA', {
-    minimumFractionDigits: abs >= 1000 ? 0 : 2,
-    maximumFractionDigits: abs >= 1000 ? 0 : 2,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
   }).format(value)
   return currency === 'UAH' ? `${formatted} ₴` : `${formatted} $`
 }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   MACRO,
+  PORTFOLIO_PROFILES,
   STRESS_ASSUMPTIONS,
   simulate,
   simulateStressTest,
@@ -131,4 +132,47 @@ test('disabling all stress factors returns identical base and comparison results
   assert.deepEqual(result.stressed, result.base)
   assert.equal(result.difference, 0)
   assert.equal(result.differencePct, 0)
+})
+
+test('one-year USD profiles show transparent, weighted differences without contributions', () => {
+  const profiles = Object.values(PORTFOLIO_PROFILES).map(({ weights }) =>
+    simulate({
+      principal: 1000,
+      monthly: 0,
+      months: 12,
+      currency: 'USD',
+      macro: MACRO.base,
+      weights,
+    }).tracks.find((track) => track.id === 'portfolio')!.real,
+  )
+
+  assert.ok(profiles[0] < profiles[1])
+  assert.ok(profiles[1] < profiles[2])
+  assert.ok(profiles[2] - profiles[0] >= 7)
+  assert.ok(profiles[2] - profiles[0] <= 15)
+})
+
+test('depeg impact on a portfolio follows the selected stable-layer weight', () => {
+  const outcomes = Object.values(PORTFOLIO_PROFILES).map(({ weights }) => {
+    const baseline = simulate({
+      principal: 1000,
+      monthly: 0,
+      months: 12,
+      currency: 'USD',
+      macro: { ...MACRO.base, depegShock: 0 },
+      weights,
+    }).tracks.find((track) => track.id === 'portfolio')!.nominal
+    const shocked = simulate({
+      principal: 1000,
+      monthly: 0,
+      months: 12,
+      currency: 'USD',
+      macro: MACRO.base,
+      weights,
+    }).tracks.find((track) => track.id === 'portfolio')!.nominal
+    return baseline - shocked
+  })
+
+  assert.ok(outcomes[0] < outcomes[1])
+  assert.ok(outcomes[1] < outcomes[2])
 })

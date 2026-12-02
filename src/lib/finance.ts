@@ -18,7 +18,7 @@ export type MacroScenario = {
   stableUsdYield: number
   /** Щорічний «дрейф» комісій і спредів для цифрових інструментів. */
   digitalFeeDrag: number
-  /** Додаткова модельна премія волатильної частки портфеля. */
+  /** Модельна премія волатильної частки до консервативного кошика, у частках одиниці. */
   growthExtra: number
   /** Разовий стрес-шок стейблкоїна (депег / операційний збій). */
   depegShock: number
@@ -35,7 +35,7 @@ export const MACRO: Record<MacroId, MacroScenario> = {
     depositRate: 0.12,
     stableUsdYield: 0.03,
     digitalFeeDrag: 0.004,
-    growthExtra: 0.02,
+    growthExtra: 0.06,
     depegShock: 0,
   },
   base: {
@@ -48,7 +48,7 @@ export const MACRO: Record<MacroId, MacroScenario> = {
     depositRate: 0.14,
     stableUsdYield: 0.035,
     digitalFeeDrag: 0.006,
-    growthExtra: 0.025,
+    growthExtra: 0.08,
     depegShock: 0.02,
   },
   stress: {
@@ -74,7 +74,7 @@ export const MACRO: Record<MacroId, MacroScenario> = {
     depositRate: 0.14,
     stableUsdYield: 0.035,
     digitalFeeDrag: 0.03,
-    growthExtra: 0.025,
+    growthExtra: 0.08,
     depegShock: 0.02,
   },
 }
@@ -98,6 +98,32 @@ export const CURRENCY_LIMITS: Record<
 
 /** Умовний навчальний курс для конвертації значень повзунків при зміні валюти. */
 export const MODEL_FX_UAH_PER_USD = 40
+
+export type PortfolioWeights = {
+  conservative: number
+  stable: number
+  growth: number
+}
+
+export const PORTFOLIO_PROFILES: Record<
+  'conservative' | 'balanced' | 'dynamic',
+  { label: string; weights: PortfolioWeights }
+> = {
+  conservative: {
+    label: 'Обережний',
+    weights: { conservative: 0.7, stable: 0.25, growth: 0.05 },
+  },
+  balanced: {
+    label: 'Збалансований',
+    weights: { conservative: 0.4, stable: 0.4, growth: 0.2 },
+  },
+  dynamic: {
+    label: 'Динамічний',
+    weights: { conservative: 0.2, stable: 0.45, growth: 0.35 },
+  },
+}
+
+export type PortfolioProfileId = keyof typeof PORTFOLIO_PROFILES
 
 export function clampAndStep(value: number, min: number, max: number, step: number): number {
   const stepped = Math.round(value / step) * step
@@ -134,7 +160,7 @@ export type SimulationParams = {
   months: number
   currency: Currency
   macro: MacroScenario
-  weights?: { conservative: number; stable: number; growth: number }
+  weights?: PortfolioWeights
 }
 
 export type StressFactors = {
@@ -197,11 +223,19 @@ export function cashRate(macro: MacroScenario, currency: Currency): number {
   return 0.005
 }
 
-export function portfolioRate(macro: MacroScenario, currency: Currency): number {
+export function growthRate(macro: MacroScenario, currency: Currency): number {
+  return conservativeRate(macro, currency) + macro.growthExtra
+}
+
+export function portfolioRate(
+  macro: MacroScenario,
+  currency: Currency,
+  weights: PortfolioWeights = PORTFOLIO_PROFILES.balanced.weights,
+): number {
   const c = conservativeRate(macro, currency)
   const s = stableNominalRate(macro, currency)
-  const g = s + macro.growthExtra
-  return 0.4 * c + 0.4 * s + 0.2 * g
+  const g = growthRate(macro, currency)
+  return weights.conservative * c + weights.stable * s + weights.growth * g
 }
 
 export function inflationRate(macro: MacroScenario, currency: Currency): number {
@@ -224,16 +258,12 @@ function simulateWithFactors(
         digitalFeeDrag: macro.digitalFeeDrag + STRESS_ASSUMPTIONS.digitalFeeIncrease,
       }
     : macro
-  const portfolioWeights = weights ?? { conservative: 0.4, stable: 0.4, growth: 0.2 }
+  const portfolioWeights = weights ?? PORTFOLIO_PROFILES.balanced.weights
   const rates: Record<TrackId, number> = {
     cash: cashRate(stressedMacro, currency),
     conservative: conservativeRate(stressedMacro, currency),
     stable: stableNominalRate(stressedMacro, currency),
-    portfolio:
-      portfolioWeights.conservative * conservativeRate(stressedMacro, currency) +
-      portfolioWeights.stable * stableNominalRate(stressedMacro, currency) +
-      portfolioWeights.growth *
-        (stableNominalRate(stressedMacro, currency) + stressedMacro.growthExtra),
+    portfolio: portfolioRate(stressedMacro, currency, portfolioWeights),
   }
 
   const values: Record<TrackId, number> = {
@@ -291,7 +321,7 @@ function simulateWithFactors(
     ;(Object.keys(rates) as TrackId[]).forEach((id) => {
       values[id] = values[id] * (1 + monthlyRate(rates[id])) + contribution
       if (m === shockMonth && (id === 'stable' || id === 'portfolio')) {
-        const weight = id === 'stable' ? 1 : 0.4
+        const weight = id === 'stable' ? 1 : portfolioWeights.stable
         values[id] *= 1 - stressedMacro.depegShock * weight
       }
     })
