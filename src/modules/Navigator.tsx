@@ -136,7 +136,7 @@ export function Navigator({ onView, onTour, onDemoScenario }: Props) {
             <button
               type="button"
               onClick={() => onView('simulator')}
-              className="group flex w-full items-center justify-between gap-4 border border-slate-300 bg-white px-5 py-3.5 text-left transition hover:border-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-indigo-400"
+              className="group flex w-full items-center justify-between gap-4 border border-slate-300 bg-white px-5 py-3.5 text-left transition hover:border-indigo-500 hover:bg-indigo-50/60 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-indigo-400 dark:hover:bg-indigo-950/30"
             >
               <div className="flex items-center gap-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400">
@@ -176,7 +176,7 @@ export function Navigator({ onView, onTour, onDemoScenario }: Props) {
                   className={`border p-4 text-left transition ${
                     active
                       ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/40'
-                      : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900'
+                      : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/60 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-800 dark:hover:bg-indigo-950/30'
                   }`}
                 >
                   <Icon className={active ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'} size={20} />

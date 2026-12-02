@@ -49,7 +49,7 @@ export function TermTooltip({ term, children }: Props) {
     <span ref={ref} className="relative inline-block">
       <button
         type="button"
-        className="cursor-pointer border-b border-dashed border-indigo-400 font-medium text-indigo-700 hover:text-indigo-600 dark:text-indigo-300 dark:hover:text-indigo-200"
+        className="rounded-sm border-b border-dashed border-indigo-400 font-medium text-indigo-700 transition-colors hover:border-indigo-600 hover:bg-indigo-50 hover:text-indigo-600 focus-visible:bg-indigo-50 dark:text-indigo-300 dark:hover:border-indigo-300 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-200 dark:focus-visible:bg-indigo-950/60"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
