@@ -14,13 +14,13 @@ export function Pulse() {
         : 'Сценарна гіпотеза, не прогноз'
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-[1320px] px-4 pt-10 pb-8 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full min-w-0 max-w-[1440px] px-4 pt-10 pb-8 sm:px-6 lg:px-8">
       <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">Пульс 2030</h1>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
         Еволюція грошей: платежі, зберігання цінності, регулювання та роль ШІ. Це навчальна
         карта трендів, а не прогноз курсів.
       </p>
-      <div className="mt-4 max-w-3xl space-y-3">
+      <div className="mt-4 max-w-[72ch] space-y-3">
         <p className="text-xs leading-5 text-slate-500">
           Матеріали про 2015–2026 роки описують загальний контекст. Твердження про 2030 рік є
           сценарними гіпотезами автора, а не підтвердженими прогнозами чи рекомендаціями.

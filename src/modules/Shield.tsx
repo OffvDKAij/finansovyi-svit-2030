@@ -14,7 +14,7 @@ const EXAMPLES = [
 export function Shield() {
   const [tab, setTab] = useState<TabId>('quiz')
   return (
-    <div className="mx-auto w-full max-w-[1320px] px-4 pt-10 pb-8 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-[1440px] px-4 pt-10 pb-8 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">Модуль 3 · Антифрод</p>

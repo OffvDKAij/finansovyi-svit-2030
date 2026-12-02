@@ -18,7 +18,7 @@ export function SourceLinks({ group, defaultOpen = false, showNote = true }: Pro
         {title} · редакція {SOURCE_REVIEW_DATE}
       </summary>
       {showNote && (
-        <p className="mt-2 max-w-3xl leading-5 text-slate-500">
+        <p className="mt-2 max-w-[72ch] leading-5 text-slate-500">
           Список відредаговано {SOURCE_REVIEW_DATE}; статистичні дані актуальні за датою
           публікації на сайті першоджерела. Ставки та комісії в симуляторі є навчальними
           модельними припущеннями, а не поточними тарифами чи прогнозом. Сценарії 2030 року

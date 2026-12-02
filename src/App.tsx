@@ -71,7 +71,7 @@ export default function App() {
         {view === 'simulator' && (
           <Suspense
             fallback={
-              <div className="mx-auto w-full max-w-[1320px] px-4 py-16 text-sm text-slate-500 sm:px-6 lg:px-8">
+              <div className="mx-auto w-full max-w-[1440px] px-4 py-16 text-sm text-slate-500 sm:px-6 lg:px-8">
                 Завантаження симулятора…
               </div>
             }

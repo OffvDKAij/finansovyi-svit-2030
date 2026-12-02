@@ -281,7 +281,7 @@ export function Simulator({ onView }: { onView: (view: View) => void }) {
   }
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-[1320px] px-4 pt-10 pb-8 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full min-w-0 max-w-[1440px] px-4 pt-10 pb-8 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">

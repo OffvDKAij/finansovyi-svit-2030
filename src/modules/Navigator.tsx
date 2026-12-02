@@ -29,7 +29,7 @@ export function Navigator({ onView, onTour, onDemoScenario }: Props) {
 
   return (
     <div>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] px-4 pb-8 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full min-w-0 max-w-[1440px] px-4 pb-8 sm:px-6 lg:px-8">
         <section className="grid gap-10 border-b border-slate-200 py-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-14 dark:border-slate-800">
           <div>
             <span className="inline-flex items-center gap-2 border-l-2 border-indigo-600 pl-3 py-1 text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">

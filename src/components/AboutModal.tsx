@@ -68,7 +68,7 @@ export function AboutModal({ open, onClose }: Props) {
         aria-labelledby="about-title"
         ref={dialogRef}
         tabIndex={-1}
-        className="max-h-[92svh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900 sm:rounded-3xl sm:p-8"
+        className="max-h-[92svh] w-full max-w-4xl overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900 sm:rounded-3xl sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-6 flex items-start justify-between gap-4">
@@ -91,7 +91,7 @@ export function AboutModal({ open, onClose }: Props) {
           </button>
         </div>
 
-        <div className="space-y-6 text-sm leading-6 text-slate-600 dark:text-slate-300">
+        <div className="mx-auto max-w-[72ch] space-y-6 text-sm leading-6 text-slate-600 dark:text-slate-300">
           <section>
             <h3 className="font-semibold text-slate-900 dark:text-white">Проблема</h3>
             <p className="mt-1">
