@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { MACRO, simulate } from '../src/lib/finance.ts'
+import {
+  MACRO,
+  STRESS_ASSUMPTIONS,
+  simulate,
+  simulateStressTest,
+} from '../src/lib/finance.ts'
 
 test('real contributions and profit use the same base-period prices', () => {
   const macro = { ...MACRO.calm, uahInflation: 0.12, cashRate: 0, depegShock: 0 }
@@ -57,4 +62,73 @@ test('digital environment isolates the effect of higher digital fees', () => {
   assert.ok(baseCash && digitalCash && baseStable && digitalStable)
   assert.equal(digitalCash.real, baseCash.real)
   assert.ok(digitalStable.real < baseStable.real)
+})
+
+test('stress factors pause six deposits and compare final portfolio values in real prices', () => {
+  const params = {
+    principal: 10000,
+    monthly: 500,
+    months: 24,
+    currency: 'UAH' as const,
+    macro: MACRO.base,
+  }
+  const result = simulateStressTest(params, {
+    inflationShock: true,
+    contributionPause: true,
+    digitalFees: true,
+  })
+  const baseline = simulate(params)
+  const basePortfolio = baseline.tracks.find((track) => track.id === 'portfolio')
+  const stressPortfolio = result.stressed.tracks.find((track) => track.id === 'portfolio')
+  const months = params.months
+  const inflationShockStart =
+    Math.floor((months - STRESS_ASSUMPTIONS.inflationShockMonths) / 2) + 1
+  const inflationShockEnd =
+    inflationShockStart + STRESS_ASSUMPTIONS.inflationShockMonths - 1
+  const contributionPauseStart = Math.max(1, Math.floor(months / 2) - 2)
+  const contributionPauseEnd =
+    contributionPauseStart + STRESS_ASSUMPTIONS.contributionPauseMonths - 1
+  let deflator = 1
+  let expectedRealContributions = params.principal
+  for (let month = 1; month <= months; month++) {
+    const inflationIsElevated = month >= inflationShockStart && month <= inflationShockEnd
+    const annualInflation =
+      MACRO.base.uahInflation +
+      (inflationIsElevated ? STRESS_ASSUMPTIONS.inflationShockAnnualIncrease : 0)
+    deflator *= (1 + annualInflation) ** (1 / 12)
+    const contributionPaused =
+      month >= contributionPauseStart && month <= contributionPauseEnd
+    if (!contributionPaused) expectedRealContributions += params.monthly / deflator
+  }
+
+  assert.deepEqual(result.base, baseline)
+  assert.ok(basePortfolio && stressPortfolio)
+  assert.equal(result.stressed.paidIn, params.principal + params.monthly * 18)
+  assert.ok(Math.abs(stressPortfolio.paidInReal - expectedRealContributions) < 1e-8)
+  assert.ok(result.difference < 0)
+  assert.ok(Math.abs(result.difference - (stressPortfolio.real - basePortfolio.real)) < 1e-8)
+  assert.ok(
+    Math.abs(result.differencePct - (result.difference / basePortfolio.real) * 100) < 1e-8,
+  )
+})
+
+test('disabling all stress factors returns identical base and comparison results', () => {
+  const result = simulateStressTest(
+    {
+      principal: 20000,
+      monthly: 1000,
+      months: 36,
+      currency: 'USD',
+      macro: MACRO.base,
+    },
+    {
+      inflationShock: false,
+      contributionPause: false,
+      digitalFees: false,
+    },
+  )
+
+  assert.deepEqual(result.stressed, result.base)
+  assert.equal(result.difference, 0)
+  assert.equal(result.differencePct, 0)
 })

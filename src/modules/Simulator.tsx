@@ -21,11 +21,14 @@ import {
   TRACK_META,
   clampAndStep,
   compareTransferRails,
+  NO_STRESS,
   risksFor,
-  simulate,
+  STRESS_ASSUMPTIONS,
+  simulateStressTest,
   type Currency,
   type MacroId,
   type SeriesPoint,
+  type StressFactors,
   type TrackId,
 } from '../lib/finance'
 import { formatMoney, formatMonths, formatPct } from '../lib/format'
@@ -33,6 +36,31 @@ import { formatMoney, formatMonths, formatPct } from '../lib/format'
 type ChartMode = 'nominal' | 'real'
 type LineKey = TrackId | 'paidIn'
 type ProfileId = 'conservative' | 'balanced' | 'dynamic'
+type StressKey = keyof StressFactors
+
+const STRESS_OPTIONS: { id: StressKey; title: string; short: string }[] = [
+  {
+    id: 'inflationShock',
+    title: 'Інфляційний шок',
+    short: `Інфляція +${STRESS_ASSUMPTIONS.inflationShockAnnualIncrease * 100} в.п. на строк до ${STRESS_ASSUMPTIONS.inflationShockMonths} міс.`,
+  },
+  {
+    id: 'contributionPause',
+    title: `Пауза у внесках на ${STRESS_ASSUMPTIONS.contributionPauseMonths} міс.`,
+    short: 'Пропуск внесків у середині строку.',
+  },
+  {
+    id: 'digitalFees',
+    title: 'Підвищені цифрові комісії',
+    short: `Комісії +${STRESS_ASSUMPTIONS.digitalFeeIncrease * 100} в.п., дохідність −${STRESS_ASSUMPTIONS.digitalYieldReduction * 100} в.п.`,
+  },
+]
+
+const STRESS_BUFFERS: Record<StressKey, string> = {
+  inflationShock: 'Резерв на 3–6 місяців необхідних витрат і перегляд бюджету.',
+  contributionPause: 'Гнучкий бюджет і регулярні внески посильного розміру без боргу.',
+  digitalFees: 'Порівнюйте повні комісії; зберігайте резерв ліквідності поза цифровим активом.',
+}
 
 const PROFILE_WEIGHTS: Record<ProfileId, { conservative: number; stable: number; growth: number }> = {
   conservative: { conservative: 0.70, stable: 0.25, growth: 0.05 },
@@ -72,6 +100,7 @@ export function Simulator() {
     const parsedPrincipal = Number(params.get('p'))
     const parsedMonthly = Number(params.get('m'))
     const parsedMonths = Number(params.get('t'))
+    const stressSelection = new Set(params.get('st')?.split(',') ?? [])
     const limits = CURRENCY_LIMITS[currency]
     return {
       principal: Number.isFinite(parsedPrincipal) ? clampAndStep(parsedPrincipal, limits.principal.min, limits.principal.max, limits.principal.step) : initial.principal,
@@ -80,6 +109,11 @@ export function Simulator() {
       currency,
       macro,
       profile,
+      stress: {
+        inflationShock: stressSelection.has('i'),
+        contributionPause: stressSelection.has('p'),
+        digitalFees: stressSelection.has('c'),
+      },
     }
   })()
   const [presetId, setPresetId] = useState<PresetId | null>(linked ? null : initial.id)
@@ -92,6 +126,7 @@ export function Simulator() {
   const [hiddenLines, setHiddenLines] = useState<Partial<Record<LineKey, boolean>>>({})
   const [transferAmount, setTransferAmount] = useState(1000)
   const [profile, setProfile] = useState<ProfileId>(linked?.profile ?? 'balanced')
+  const [stressFactors, setStressFactors] = useState<StressFactors>(linked?.stress ?? NO_STRESS)
   const [shared, setShared] = useState(false)
 
   const applyPreset = (id: PresetId) => {
@@ -113,6 +148,7 @@ export function Simulator() {
     setChartMode('nominal')
     setHiddenLines({})
     setProfile('balanced')
+    setStressFactors(NO_STRESS)
   }
 
   const switchCurrency = (next: Currency) => {
@@ -145,12 +181,22 @@ export function Simulator() {
 
   const limits = CURRENCY_LIMITS[currency]
   const macro = MACRO[macroId]
-  const result = useMemo(
-    () => simulate({ principal, monthly, months, currency, macro, weights: PROFILE_WEIGHTS[profile] }),
-    [principal, monthly, months, currency, macro, profile],
+  const stressTest = useMemo(
+    () =>
+      simulateStressTest(
+        { principal, monthly, months, currency, macro, weights: PROFILE_WEIGHTS[profile] },
+        stressFactors,
+      ),
+    [principal, monthly, months, currency, macro, profile, stressFactors],
   )
+  const result = stressTest.base
 
   const shareScenario = async () => {
+    const stressSelection = [
+      stressFactors.inflationShock ? 'i' : '',
+      stressFactors.contributionPause ? 'p' : '',
+      stressFactors.digitalFees ? 'c' : '',
+    ].filter(Boolean).join(',')
     const params = new URLSearchParams({
       p: String(principal),
       m: String(monthly),
@@ -158,6 +204,7 @@ export function Simulator() {
       c: currency,
       s: macroId,
       profile,
+      st: stressSelection,
     })
     const url = `${window.location.origin}${window.location.pathname}#simulator?${params.toString()}`
     try {
@@ -198,6 +245,10 @@ export function Simulator() {
   )
   const cashTrack = result.tracks.find((t) => t.id === 'cash') ?? result.tracks[0]
   const portfolioTrack = result.tracks.find((t) => t.id === 'portfolio') ?? result.tracks[0]
+  const stressedPortfolio =
+    stressTest.stressed.tracks.find((track) => track.id === 'portfolio') ??
+    stressTest.stressed.tracks[0]
+  const activeStressFactors = STRESS_OPTIONS.filter(({ id }) => stressFactors[id])
   const cashRealProfit = cashTrack.realProfit
   const portfolioEdge = portfolioTrack.real - cashTrack.real
 
@@ -321,6 +372,87 @@ export function Simulator() {
           tone={portfolioEdge >= 0 ? 'ok' : 'warn'}
         />
       </div>
+
+      <section
+        aria-labelledby="stress-test-title"
+        className="mt-5 border border-slate-300 bg-white p-4 dark:border-slate-700 dark:bg-slate-900 sm:p-5"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">
+              Перевірка стійкості · модельні умови
+            </p>
+            <h2 id="stress-test-title" className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100">
+              Стрес-тест: що може піти не так
+            </h2>
+          </div>
+          <span className="tabular text-xs text-slate-500">{formatMonths(months)} · {currency}</span>
+        </div>
+
+        <fieldset className="mt-3 grid gap-2 sm:grid-cols-3">
+          <legend className="sr-only">Оберіть стрес-фактори</legend>
+          {STRESS_OPTIONS.map((factor) => (
+            <label
+              key={factor.id}
+              className="flex cursor-pointer items-start gap-2 border border-slate-200 p-3 text-xs leading-5 text-slate-700 dark:border-slate-700 dark:text-slate-200"
+            >
+              <input
+                type="checkbox"
+                checked={stressFactors[factor.id]}
+                onChange={(event) =>
+                  setStressFactors((current) => ({
+                    ...current,
+                    [factor.id]: event.target.checked,
+                  }))
+                }
+                className="mt-1 accent-indigo-700"
+              />
+              <span>
+                <span className="block font-semibold">{factor.title}</span>
+                <span className="block text-slate-500">{factor.short}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+
+        <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto_1fr_auto] sm:items-center">
+          <div>
+            <p className="text-xs text-slate-500">Базовий сценарій · портфель, реально</p>
+            <p className="tabular mt-0.5 text-lg font-bold text-slate-900 dark:text-slate-100">
+              {formatMoney(portfolioTrack.real, currency)}
+            </p>
+          </div>
+          <span aria-hidden="true" className="hidden text-slate-400 sm:block">→</span>
+          <div>
+            <p className="text-xs text-slate-500">
+              {activeStressFactors.length ? 'Зі стрес-факторами' : 'Без додаткового стресу'} · ті самі ціни
+            </p>
+            <p className="tabular mt-0.5 text-lg font-bold text-slate-900 dark:text-slate-100">
+              {formatMoney(stressedPortfolio.real, currency)}
+            </p>
+          </div>
+          <div className="border-l-2 border-amber-500 pl-3">
+            <p className="text-xs text-slate-500">
+              {stressTest.difference < 0 ? 'Просадка' : 'Різниця'}
+            </p>
+            <p className="tabular text-sm font-bold text-amber-800 dark:text-amber-300">
+              {stressTest.difference > 0 ? '+' : stressTest.difference < 0 ? '−' : ''}
+              {formatMoney(Math.abs(stressTest.difference), currency)}
+              <span className="ml-1">({stressTest.difference > 0 ? '+' : stressTest.difference < 0 ? '−' : ''}{formatPct(Math.abs(stressTest.differencePct))})</span>
+            </p>
+          </div>
+        </div>
+
+        <p className="mt-3 text-xs leading-5 text-slate-600 dark:text-slate-300">
+          {activeStressFactors.length
+            ? `На результат вплинули: ${activeStressFactors.map(({ short }) => short.toLowerCase()).join('; ')}.`
+            : 'Увімкніть один або кілька факторів, щоб порівняти змодельований результат із базовим.'}
+          {' '}Можливі буфери: {activeStressFactors.length
+            ? activeStressFactors.map(({ id }) => STRESS_BUFFERS[id]).join(' ')
+            : 'резерв ліквідності, посильні регулярні внески та перевірка повної вартості інструменту.'}
+          {' '}Це умовний тест, не прогноз і не гарантія результату.
+        </p>
+      </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[320px_1fr]">
         <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">

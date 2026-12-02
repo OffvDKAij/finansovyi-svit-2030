@@ -128,6 +128,49 @@ export type TrackResult = {
   realProfit: number
 }
 
+export type SimulationParams = {
+  principal: number
+  monthly: number
+  months: number
+  currency: Currency
+  macro: MacroScenario
+  weights?: { conservative: number; stable: number; growth: number }
+}
+
+export type StressFactors = {
+  inflationShock: boolean
+  contributionPause: boolean
+  digitalFees: boolean
+}
+
+export type SimulationResult = {
+  series: SeriesPoint[]
+  tracks: TrackResult[]
+  paidIn: number
+  shockMonth: number
+}
+
+export type StressTestResult = {
+  base: SimulationResult
+  stressed: SimulationResult
+  difference: number
+  differencePct: number
+}
+
+export const NO_STRESS: StressFactors = {
+  inflationShock: false,
+  contributionPause: false,
+  digitalFees: false,
+}
+
+export const STRESS_ASSUMPTIONS = {
+  inflationShockAnnualIncrease: 0.08,
+  inflationShockMonths: 18,
+  contributionPauseMonths: 6,
+  digitalFeeIncrease: 0.04,
+  digitalYieldReduction: 0.02,
+} as const
+
 function monthlyRate(annual: number): number {
   return annual / 12
 }
@@ -165,24 +208,32 @@ export function inflationRate(macro: MacroScenario, currency: Currency): number 
   return currency === 'UAH' ? macro.uahInflation : macro.usdInflation
 }
 
-export function simulate(params: {
-  principal: number
-  monthly: number
-  months: number
-  currency: Currency
-  macro: MacroScenario
-  weights?: { conservative: number; stable: number; growth: number }
-}): { series: SeriesPoint[]; tracks: TrackResult[]; paidIn: number; shockMonth: number } {
+export function simulate(params: SimulationParams): SimulationResult {
+  return simulateWithFactors(params, NO_STRESS)
+}
+
+function simulateWithFactors(
+  params: SimulationParams,
+  factors: StressFactors,
+): SimulationResult {
   const { principal, monthly, months, currency, macro, weights } = params
+  const stressedMacro = factors.digitalFees
+    ? {
+        ...macro,
+        stableUsdYield: macro.stableUsdYield - STRESS_ASSUMPTIONS.digitalYieldReduction,
+        digitalFeeDrag: macro.digitalFeeDrag + STRESS_ASSUMPTIONS.digitalFeeIncrease,
+      }
+    : macro
   const portfolioWeights = weights ?? { conservative: 0.4, stable: 0.4, growth: 0.2 }
   const rates: Record<TrackId, number> = {
-    cash: cashRate(macro, currency),
-    conservative: conservativeRate(macro, currency),
-    stable: stableNominalRate(macro, currency),
+    cash: cashRate(stressedMacro, currency),
+    conservative: conservativeRate(stressedMacro, currency),
+    stable: stableNominalRate(stressedMacro, currency),
     portfolio:
-      portfolioWeights.conservative * conservativeRate(macro, currency) +
-      portfolioWeights.stable * stableNominalRate(macro, currency) +
-      portfolioWeights.growth * (stableNominalRate(macro, currency) + macro.growthExtra),
+      portfolioWeights.conservative * conservativeRate(stressedMacro, currency) +
+      portfolioWeights.stable * stableNominalRate(stressedMacro, currency) +
+      portfolioWeights.growth *
+        (stableNominalRate(stressedMacro, currency) + stressedMacro.growthExtra),
   }
 
   const values: Record<TrackId, number> = {
@@ -192,7 +243,15 @@ export function simulate(params: {
     portfolio: principal,
   }
 
-  const inf = inflationRate(macro, currency)
+  const inf = inflationRate(stressedMacro, currency)
+  const inflationShockDuration = Math.min(months, STRESS_ASSUMPTIONS.inflationShockMonths)
+  const inflationShockStart = Math.floor((months - inflationShockDuration) / 2) + 1
+  const inflationShockEnd = inflationShockStart + inflationShockDuration - 1
+  const contributionPauseStart = Math.max(1, Math.floor(months / 2) - 2)
+  const contributionPauseEnd = Math.min(
+    months,
+    contributionPauseStart + STRESS_ASSUMPTIONS.contributionPauseMonths - 1,
+  )
 
   const series: SeriesPoint[] = [
     {
@@ -212,34 +271,46 @@ export function simulate(params: {
 
   const shockMonth = Math.max(3, Math.round(months * 0.45))
   let paidInReal = principal
+  let paidIn = principal
+  let deflator = 1
 
   for (let m = 1; m <= months; m++) {
+    const inflationShockActive =
+      factors.inflationShock && m >= inflationShockStart && m <= inflationShockEnd
+    const annualInflation =
+      inf +
+      (inflationShockActive ? STRESS_ASSUMPTIONS.inflationShockAnnualIncrease : 0)
+    deflator = factors.inflationShock
+      ? deflator * (1 + annualInflation) ** (1 / 12)
+      : (1 + inf) ** (m / 12)
+    const contributionPaused =
+      factors.contributionPause &&
+      m >= contributionPauseStart &&
+      m <= contributionPauseEnd
+    const contribution = contributionPaused ? 0 : monthly
     ;(Object.keys(rates) as TrackId[]).forEach((id) => {
-      values[id] = values[id] * (1 + monthlyRate(rates[id])) + monthly
+      values[id] = values[id] * (1 + monthlyRate(rates[id])) + contribution
       if (m === shockMonth && (id === 'stable' || id === 'portfolio')) {
         const weight = id === 'stable' ? 1 : 0.4
-        values[id] *= 1 - macro.depegShock * weight
+        values[id] *= 1 - stressedMacro.depegShock * weight
       }
     })
-    const deflatorAtM = (1 + inf) ** (m / 12)
-    paidInReal += monthly / deflatorAtM
+    paidIn += contribution
+    paidInReal += contribution / deflator
     series.push({
       month: m,
-      paidIn: principal + monthly * m,
+      paidIn,
       paidInReal,
       cash: values.cash,
       conservative: values.conservative,
       stable: values.stable,
       portfolio: values.portfolio,
-      cashReal: values.cash / deflatorAtM,
-      conservativeReal: values.conservative / deflatorAtM,
-      stableReal: values.stable / deflatorAtM,
-      portfolioReal: values.portfolio / deflatorAtM,
+      cashReal: values.cash / deflator,
+      conservativeReal: values.conservative / deflator,
+      stableReal: values.stable / deflator,
+      portfolioReal: values.portfolio / deflator,
     })
   }
-
-  const paidIn = principal + monthly * months
-  const deflator = (1 + inf) ** (months / 12)
 
   const tracks: TrackResult[] = (Object.keys(values) as TrackId[]).map((id) => {
     const nominal = values[id]
@@ -256,6 +327,26 @@ export function simulate(params: {
   })
 
   return { series, tracks, paidIn, shockMonth }
+}
+
+export function simulateStressTest(
+  params: SimulationParams,
+  factors: StressFactors,
+): StressTestResult {
+  const base = simulate(params)
+  const stressed = simulateWithFactors(params, factors)
+  const basePortfolio = base.tracks.find((track) => track.id === 'portfolio')
+  const stressedPortfolio = stressed.tracks.find((track) => track.id === 'portfolio')
+  const difference = (stressedPortfolio?.real ?? 0) - (basePortfolio?.real ?? 0)
+
+  return {
+    base,
+    stressed,
+    difference,
+    differencePct: basePortfolio?.real
+      ? (difference / basePortfolio.real) * 100
+      : 0,
+  }
 }
 
 export type TransferRail = {
