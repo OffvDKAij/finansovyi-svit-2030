@@ -19,10 +19,10 @@ const GOAL_CTA: Record<GoalId, { label: string; view: View }> = {
 type Props = {
   onView: (view: View) => void
   onTour?: () => void
-  onJuryDemo?: () => void
+  onDemoScenario?: () => void
 }
 
-export function Navigator({ onView, onTour, onJuryDemo }: Props) {
+export function Navigator({ onView, onTour, onDemoScenario }: Props) {
   const [goalId, setGoalId] = useState<GoalId>('inflate')
   const goal = GOALS.find((g) => g.id === goalId) ?? GOALS[0]
   const cta = GOAL_CTA[goal.id]
@@ -41,8 +41,8 @@ export function Navigator({ onView, onTour, onJuryDemo }: Props) {
             <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300">
               Зрозумійте, як поруч живуть{' '}
               <TermTooltip term="фіат">фіат</TermTooltip>,{' '}
-              <TermTooltip term="стейблкоїн">стейблкоїни</TermTooltip> і цифрові гаманці —
-              і навчіться захищати свої гроші ще до 2030 року. Без реєстрації, без карток і
+              <TermTooltip term="стейблкоїн">стейблкоїни</TermTooltip> і цифрові гаманці,
+              а також навчіться захищати свої гроші ще до 2030 року. Без реєстрації, без карток і
               без збору персональних даних.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -74,13 +74,13 @@ export function Navigator({ onView, onTour, onJuryDemo }: Props) {
                   onClick={onTour}
                   className="inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-5 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300"
                 >
-                  Маршрут для журі · 2–3 хв
+                  Як користуватися сервісом · 2–3 хв
                 </button>
               )}
-              {onJuryDemo && (
+              {onDemoScenario && (
                 <button
                   type="button"
-                  onClick={onJuryDemo}
+                  onClick={onDemoScenario}
                   className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-indigo-400"
                 >
                   Відкрити демо-сценарій
@@ -107,7 +107,7 @@ export function Navigator({ onView, onTour, onJuryDemo }: Props) {
                     <span className="tabular mr-2 border border-indigo-200 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
                       24/7
                     </span>
-                    Платежі стають миттєвими — помилки теж.
+                    Платежі стають миттєвими, але помилки теж трапляються швидше.
                   </div>
                 </li>
                 <li className="flex items-start gap-3 border-t border-slate-200 py-3 dark:border-slate-800">
@@ -127,7 +127,7 @@ export function Navigator({ onView, onTour, onJuryDemo }: Props) {
                     <span className="tabular mr-2 border border-emerald-300 px-1.5 py-0.5 text-[10px] font-bold text-emerald-900 dark:border-emerald-800 dark:text-emerald-200">
                       5-sec check
                     </span>
-                    Найдешевший захист — навичка перевірити домен, мережу й обіцянку «гарантованого %».
+                    Найдешевший захист: перевірте домен, мережу й обіцянку «гарантованого %».
                   </div>
                 </li>
               </ul>

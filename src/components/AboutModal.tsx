@@ -74,7 +74,7 @@ export function AboutModal({ open, onClose }: Props) {
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
-              Для журі · EDTOP × Trustee Plus
+              Про проєкт · EDTOP × Trustee Plus
             </p>
             <h2 id="about-title" className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
               Про проєкт та методологію
@@ -123,7 +123,7 @@ export function AboutModal({ open, onClose }: Props) {
           </section>
 
           <section>
-            <h3 className="font-semibold text-slate-900 dark:text-white">Короткий маршрут для журі</h3>
+            <h3 className="font-semibold text-slate-900 dark:text-white">Як користуватися сервісом</h3>
             <ol className="mt-2 grid gap-2 sm:grid-cols-2">
               <li className="border-l-2 border-indigo-600 pl-3">
                 <span className="font-semibold text-slate-900 dark:text-slate-100">01 · Навігатор</span>
@@ -163,7 +163,7 @@ export function AboutModal({ open, onClose }: Props) {
               <li>
                 Реальна купівельна спроможність:{' '}
                 <span className="font-mono text-xs">R = V / (1 + i)ⁿ</span>, де{' '}
-                <span className="font-mono text-xs">n</span> — роки.
+                <span className="font-mono text-xs">n</span> вимірюється в роках.
               </li>
               <li>
                 Стейблкоїни в гривневому обліку: спрощена ПКС-модель{' '}
@@ -174,7 +174,7 @@ export function AboutModal({ open, onClose }: Props) {
               </li>
               <li>
                 Портфель: 40% консервативний кошик, 40% доларовий шар, 20% вища
-                волатильність. У стресі додається разовий шок депегу.
+                волатильність.                 У стресі додається разовий шок депегу.
               </li>
               <li>
                 Міні-стрес-тест порівнює портфель у тих самих цінах: тимчасова інфляція
@@ -184,9 +184,9 @@ export function AboutModal({ open, onClose }: Props) {
                 комбінувати; це навчальні умови, не прогноз.
               </li>
               <li>
-                Ставки й інфляція — навчальні пресети, не прогноз НБУ, ФРС чи будь-якого
-                емітента. Реальні дані не оновлюються автоматично; джерела та дата редакції
-                вказані нижче. Індекс безпеки в тренажері = частка правильних відповідей.
+                Ставки й інфляція: навчальні пресети, а не прогноз НБУ, ФРС чи будь-якого
+                емітента. Реальні дані не оновлюються автоматично. Джерела та дату редакції
+                вказано нижче. Індекс безпеки в тренажері дорівнює частці правильних відповідей.
               </li>
             </ul>
             <SourceLinks group="financial" defaultOpen />
@@ -209,7 +209,7 @@ export function AboutModal({ open, onClose }: Props) {
             <h3 className="font-semibold text-slate-900 dark:text-white">Технології та роль ШІ</h3>
             <p className="mt-1">
               Стек прототипу: React 19, TypeScript, Vite, Tailwind CSS, Recharts, Lucide
-              Icons. Деплой — статичний хостинг (Vercel / Netlify / GitHub Pages) без
+              Icons. Розгортання: статичний хостинг (Vercel / Netlify / GitHub Pages) без
               сервера. Генеративний ШІ використовувався як асистент для генерації
               прототипу інтерфейсу та структурування навчальних сценаріїв; архітектура
               модулів, формули симулятора, логіка антифрод-квізу й перевірка приватності
@@ -222,7 +222,7 @@ export function AboutModal({ open, onClose }: Props) {
               Матеріали описують фактичний контекст; сценарії до 2030 року є авторськими
               гіпотезами, а не підтвердженим прогнозом.
             </p>
-            <SourceLinks group="trends" defaultOpen />
+            <SourceLinks group="trends" defaultOpen showNote={false} />
           </section>
         </div>
       </div>

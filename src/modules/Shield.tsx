@@ -143,7 +143,7 @@ function Quiz() {
               <li><span className="font-semibold">3. Запит.</span> Не передавайте секрети, коди чи гроші під тиском.</li>
             </ol>
             <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
-              Якщо повідомлення створює терміновість або страх — зупиніться й звірте його іншим каналом.
+              Якщо повідомлення створює терміновість або страх, зупиніться й перевірте його іншим каналом.
             </p>
           </div>
           <Callout title="Розпізнай за 5 секунд" tone="info">{question.fiveSeconds}</Callout>

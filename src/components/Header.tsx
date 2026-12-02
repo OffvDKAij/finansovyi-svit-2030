@@ -86,7 +86,7 @@ export function Header({ view, onView, dark, onToggleTheme, onAbout }: Props) {
             onClick={onAbout}
             className="hidden rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-indigo-500 hover:text-indigo-700 dark:border-slate-700 dark:text-slate-200 dark:hover:text-indigo-300 sm:inline"
           >
-            Для журі
+            Про проєкт
           </button>
           <button
             type="button"
@@ -132,7 +132,7 @@ export function Header({ view, onView, dark, onToggleTheme, onAbout }: Props) {
               }}
               className="rounded-xl px-3 py-2 text-left text-sm font-medium text-slate-700 dark:text-slate-200"
             >
-              Для журі · про проєкт і методологію
+              Про проєкт і методологію
             </button>
           </div>
         </div>

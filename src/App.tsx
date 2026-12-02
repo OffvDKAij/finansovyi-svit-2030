@@ -44,7 +44,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const openJuryDemo = () => {
+  const openDemoScenario = () => {
     window.location.hash =
       'simulator?p=25000&m=4000&t=24&c=UAH&s=base&profile=balanced&st=i,p,c'
     setView('simulator')
@@ -65,7 +65,7 @@ export default function App() {
           <Navigator
             onView={onView}
             onTour={() => setTourStep(0)}
-            onJuryDemo={openJuryDemo}
+            onDemoScenario={openDemoScenario}
           />
         )}
         {view === 'simulator' && (
@@ -85,8 +85,8 @@ export default function App() {
       <Footer onAbout={() => setAbout(true)} />
       <AboutModal open={about} onClose={() => setAbout(false)} />
       {tourStep !== null && (
-        <div className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-indigo-200 bg-white p-5 dark:border-indigo-800 dark:bg-slate-900" role="dialog" aria-label="Маршрут для журі">
-          <p className="tabular text-xs font-bold uppercase tracking-wider text-indigo-600">Маршрут для журі · 2–3 хв · {tourStep + 1}/4</p>
+        <div className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-indigo-200 bg-white p-5 dark:border-indigo-800 dark:bg-slate-900" role="dialog" aria-label="Як користуватися сервісом">
+          <p className="tabular text-xs font-bold uppercase tracking-wider text-indigo-600">Як користуватися сервісом · 2–3 хв · {tourStep + 1}/4</p>
           <h2 className="mt-1 text-lg font-bold text-slate-900 dark:text-white">
             {[
               'Почніть із життєвої фінансової задачі · 30 с',
@@ -100,7 +100,7 @@ export default function App() {
               'Подивіться, для кого створено проєкт і з якої проблеми він починається.',
               'Відкрийте демо-сценарій або змініть припущення; цифри є моделлю, а не прогнозом.',
               'Знайдіть терміновість, підміну чи запит секрету та виберіть безпечну дію.',
-              'У розділі «Для журі» є формули, джерела, обмеження та роль генеративного ШІ.',
+              'У розділі «Про проєкт» є формули, джерела, обмеження та описано роль генеративного ШІ.',
             ][tourStep]}
           </p>
           <div className="mt-4 flex justify-between gap-2">
@@ -114,7 +114,7 @@ export default function App() {
                   return
                 }
                 if (tourStep === 1) {
-                  openJuryDemo()
+                  openDemoScenario()
                 } else {
                   const nextView: View[] = ['home', 'simulator', 'shield', 'pulse']
                   onView(nextView[tourStep])

@@ -3,9 +3,10 @@ import { PROJECT_SOURCES, SOURCE_REVIEW_DATE, type SourceGroup } from '../data/s
 type Props = {
   group: SourceGroup
   defaultOpen?: boolean
+  showNote?: boolean
 }
 
-export function SourceLinks({ group, defaultOpen = false }: Props) {
+export function SourceLinks({ group, defaultOpen = false, showNote = true }: Props) {
   const title = group === 'financial' ? 'Фінансові джерела' : 'Джерела про тренди та безпеку'
 
   return (
@@ -16,12 +17,14 @@ export function SourceLinks({ group, defaultOpen = false }: Props) {
       <summary className="cursor-pointer font-semibold text-slate-800 dark:text-slate-100">
         {title} · редакція {SOURCE_REVIEW_DATE}
       </summary>
-      <p className="mt-2 leading-5 text-slate-500">
-        Список відредаговано {SOURCE_REVIEW_DATE}; статистичні дані актуальні за датою
-        публікації на сайті першоджерела. Ставки та комісії в симуляторі — навчальні
-        модельні припущення, не поточні тарифи чи прогноз. Сценарії 2030 року — гіпотези,
-        не передбачення.
-      </p>
+      {showNote && (
+        <p className="mt-2 leading-5 text-slate-500">
+          Список відредаговано {SOURCE_REVIEW_DATE}; статистичні дані актуальні за датою
+          публікації на сайті першоджерела. Ставки та комісії в симуляторі є навчальними
+          модельними припущеннями, а не поточними тарифами чи прогнозом. Сценарії 2030 року
+          є гіпотезами, не передбаченнями.
+        </p>
+      )}
       <ul className="mt-3 space-y-2">
         {PROJECT_SOURCES[group].map((source) => (
           <li key={source.url}>
