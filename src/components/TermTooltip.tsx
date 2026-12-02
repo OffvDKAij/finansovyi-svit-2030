@@ -66,17 +66,3 @@ export function TermTooltip({ term, children }: Props) {
     </span>
   )
 }
-
-export function Disclaimer({ compact = false }: { compact?: boolean }) {
-  return (
-    <p
-      className={`rounded-xl border border-amber-200/80 bg-amber-50 px-3 py-2 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100/90 ${
-        compact ? 'text-[11px] leading-4' : 'text-xs leading-5'
-      }`}
-    >
-      Освітня модель, а не фінансова чи інвестиційна рекомендація. Розрахунки —
-      локальні симуляції на умовних числах. Не вводьте номери карток, паролі,
-      seed-фрази чи персональні дані.
-    </p>
-  )
-}

@@ -11,7 +11,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { Disclaimer } from '../components/TermTooltip'
 import { SourceLinks } from '../components/SourceLinks'
 import { PRESETS, type PresetId } from '../data/presets'
 import {
@@ -282,7 +281,7 @@ export function Simulator({ onView }: { onView: (view: View) => void }) {
   }
 
   return (
-    <div className="mx-auto min-w-0 max-w-6xl px-4 py-10 pb-16">
+    <div className="mx-auto min-w-0 max-w-6xl px-4 pt-10 pb-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">
@@ -601,9 +600,6 @@ export function Simulator({ onView }: { onView: (view: View) => void }) {
               </button>
             ))}
           </div>
-          <div className="mt-4">
-            <Disclaimer compact />
-          </div>
         </aside>
 
         <div className="min-w-0 space-y-6">
@@ -863,9 +859,6 @@ export function Simulator({ onView }: { onView: (view: View) => void }) {
                 <li key={item}>{item}</li>
               ))}
             </ul>
-            <div className="mt-4">
-              <Disclaimer />
-            </div>
           </section>
         </div>
       </div>

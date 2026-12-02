@@ -1,6 +1,5 @@
 import { AlertTriangle, Check, CheckCircle2, Copy, RotateCcw, XCircle } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { Disclaimer } from '../components/TermTooltip'
 import { HYGIENE_CHECKLIST, QUESTIONS } from '../data/quiz'
 import { analyzeScamText } from '../lib/scamScanner'
 
@@ -15,7 +14,7 @@ const EXAMPLES = [
 export function Shield() {
   const [tab, setTab] = useState<TabId>('quiz')
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 pb-16">
+    <div className="mx-auto max-w-5xl px-4 pt-10 pb-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">Модуль 3 · Антифрод</p>
@@ -35,7 +34,6 @@ export function Shield() {
       {tab === 'quiz' && <Quiz />}
       {tab === 'scanner' && <ScamScanner />}
       {tab === 'spot' && <SpotTheFake />}
-      <div className="mt-8"><Disclaimer compact /></div>
     </div>
   )
 }
