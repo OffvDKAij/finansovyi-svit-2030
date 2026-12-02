@@ -12,6 +12,7 @@ import {
   YAxis,
 } from 'recharts'
 import { Disclaimer } from '../components/TermTooltip'
+import { SourceLinks } from '../components/SourceLinks'
 import { PRESETS, type PresetId } from '../data/presets'
 import {
   CURRENCY_LIMITS,
@@ -191,7 +192,7 @@ export function Simulator() {
   )
   const cashTrack = result.tracks.find((t) => t.id === 'cash') ?? result.tracks[0]
   const portfolioTrack = result.tracks.find((t) => t.id === 'portfolio') ?? result.tracks[0]
-  const cashRealLoss = cashTrack.real - result.paidIn
+  const cashRealProfit = cashTrack.realProfit
   const portfolioEdge = portfolioTrack.real - cashTrack.real
 
   const keys: Record<TrackId, keyof SeriesPoint> =
@@ -299,10 +300,10 @@ export function Simulator() {
           tone="indigo"
         />
         <KpiCard
-          label="Готівка після інфляції"
-          value={`${cashRealLoss >= 0 ? '+' : ''}${formatMoney(cashRealLoss, currency)}`}
-          hint="Зміна купівельної спроможності"
-          tone={cashRealLoss < 0 ? 'warn' : 'ok'}
+          label="Реальний результат готівки"
+          value={`${cashRealProfit >= 0 ? '+' : ''}${formatMoney(cashRealProfit, currency)}`}
+          hint="Усі внески в цінах на початок моделі"
+          tone={cashRealProfit < 0 ? 'warn' : 'ok'}
         />
         <KpiCard
           label="Портфель vs готівка (реально)"
@@ -334,8 +335,9 @@ export function Simulator() {
             ))}
           </div>
 
-          <Field label={`Стартова сума: ${formatMoney(principal, currency)}`}>
+          <Field id="principal-slider" label={`Стартова сума: ${formatMoney(principal, currency)}`}>
             <input
+              id="principal-slider"
               type="range"
               min={limits.principal.min}
               max={limits.principal.max}
@@ -353,6 +355,8 @@ export function Simulator() {
                 <button
                   key={q}
                   type="button"
+                  aria-label={`Встановити стартову суму ${formatMoney(q, currency)}`}
+                  aria-pressed={principal === q}
                   onClick={() => {
                     setPrincipal(q)
                     setPresetId(null)
@@ -369,8 +373,9 @@ export function Simulator() {
             </div>
           </Field>
 
-          <Field label={`Щомісячне поповнення: ${formatMoney(monthly, currency)}`}>
+          <Field id="monthly-slider" label={`Щомісячне поповнення: ${formatMoney(monthly, currency)}`}>
             <input
+              id="monthly-slider"
               type="range"
               min={limits.monthly.min}
               max={limits.monthly.max}
@@ -385,8 +390,9 @@ export function Simulator() {
             />
           </Field>
 
-          <Field label={`Горизонт: ${formatMonths(months)} (до 2030)`}>
+          <Field id="horizon-slider" label={`Горизонт: ${formatMonths(months)} (до 2030)`}>
             <input
+              id="horizon-slider"
               type="range"
               min={6}
               max={48}
@@ -543,7 +549,7 @@ export function Simulator() {
                     onClick={(entry) => {
                       const raw = String(entry.dataKey ?? '')
                       const lineId: LineKey =
-                        raw === 'paidIn'
+                        raw === 'paidIn' || raw === 'paidInReal'
                           ? 'paidIn'
                           : (['cash', 'conservative', 'stable', 'portfolio'] as TrackId[]).find(
                               (t) => keys[t] === raw,
@@ -553,7 +559,7 @@ export function Simulator() {
                   />
                   <Area
                     type="monotone"
-                    dataKey="paidIn"
+                    dataKey={chartMode === 'nominal' ? 'paidIn' : 'paidInReal'}
                     name="Внесено"
                     stroke="#64748B"
                     strokeWidth={1.5}
@@ -632,12 +638,17 @@ export function Simulator() {
               </tbody>
             </table>
             <p className="px-4 py-3 text-xs text-slate-500">
-              Усього внесено: {formatMoney(result.paidIn, currency)}. Інфляція моделі:{' '}
+              Усього внесено: {formatMoney(result.paidIn, currency)} номінально ·{' '}
+              {formatMoney(cashTrack.paidInReal, currency)} у цінах на початок моделі.
+              Інфляція моделі:{' '}
               {formatPct((currency === 'UAH' ? macro.uahInflation : macro.usdInflation) * 100)}{' '}
               річних. Депозит/ОВДП: {formatPct(macro.depositRate * 100)}. USD-шар:{' '}
               {formatPct(macro.stableUsdYield * 100)} мінус комісійний drag{' '}
               {formatPct(macro.digitalFeeDrag * 100)}.
             </p>
+            <div className="px-4 pb-4">
+              <SourceLinks group="financial" />
+            </div>
           </div>
 
           {showTransferCard && (
@@ -649,16 +660,18 @@ export function Simulator() {
                     Мікро-калькулятор переказу: скільки дійде без втрат
                   </h2>
                 </div>
-                <span className="tabular text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                <label htmlFor="transfer-amount" className="tabular text-xs font-semibold text-indigo-700 dark:text-indigo-300">
                   Сума переказу: {formatMoney(transferAmount, 'USD')}
-                </span>
+                </label>
               </div>
               <input
+                id="transfer-amount"
                 type="range"
                 min={100}
                 max={5000}
                 step={50}
                 value={transferAmount}
+                aria-label={`Сума переказу в доларах США: ${formatMoney(transferAmount, 'USD')}`}
                 style={rangeBg(transferAmount, 100, 5000)}
                 onChange={(e) => setTransferAmount(Number(e.target.value))}
                 className="fs-range mt-3 w-full"
@@ -732,11 +745,11 @@ function KpiCard({
   )
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
-    <label className="mt-5 block">
-      <span className="text-sm font-medium text-slate-700 dark:text-slate-200">{label}</span>
+    <div className="mt-5 block">
+      <label htmlFor={id} className="text-sm font-medium text-slate-700 dark:text-slate-200">{label}</label>
       <div className="mt-2">{children}</div>
-    </label>
+    </div>
   )
 }

@@ -2,6 +2,7 @@ import { AlertTriangle, Check, CheckCircle2, Copy, RotateCcw, XCircle } from 'lu
 import { useEffect, useMemo, useState } from 'react'
 import { Disclaimer } from '../components/TermTooltip'
 import { HYGIENE_CHECKLIST, QUESTIONS } from '../data/quiz'
+import { analyzeScamText } from '../lib/scamScanner'
 
 type TabId = 'quiz' | 'scanner' | 'spot'
 
@@ -23,7 +24,7 @@ export function Shield() {
         </div>
         <div className="flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
           {([['quiz', 'Квіз'], ['scanner', 'Сканер тексту'], ['spot', 'Spot the Fake']] as [TabId, string][]).map(([id, label]) => (
-            <button key={id} type="button" onClick={() => setTab(id)} className={`rounded-lg px-3 py-2 text-xs font-semibold ${tab === id ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'}`}>{label}</button>
+            <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className={`rounded-lg px-3 py-2 text-xs font-semibold ${tab === id ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'}`}>{label}</button>
           ))}
         </div>
       </div>
@@ -40,7 +41,7 @@ function Quiz() {
   const [picked, setPicked] = useState<string | null>(null)
   const [results, setResults] = useState<Record<string, boolean>>({})
   const [done, setDone] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle')
   const [checked, setChecked] = useState<Record<number, boolean>>({})
   const question = QUESTIONS[index]
   const score = useMemo(() => Object.values(results).filter(Boolean).length, [results])
@@ -63,7 +64,13 @@ function Quiz() {
   }
   const copyChecklist = async () => {
     const text = HYGIENE_CHECKLIST.map((item, i) => `${checked[i] ? '✓' : '□'} ${item}`).join('\n')
-    try { await navigator.clipboard.writeText(text); setCopied(true); window.setTimeout(() => setCopied(false), 1800) } catch {}
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopyStatus('copied')
+    } catch {
+      setCopyStatus('error')
+    }
+    window.setTimeout(() => setCopyStatus('idle'), 2500)
   }
 
   if (done) {
@@ -79,8 +86,11 @@ function Quiz() {
         <section className="mt-5 rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-bold text-slate-900 dark:text-white">Чек-лист цифрової гігієни</h2>
-            <button type="button" onClick={() => void copyChecklist()} className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold dark:border-slate-700">{copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Скопійовано' : 'Копіювати'}</button>
+            <button type="button" onClick={() => void copyChecklist()} className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold dark:border-slate-700">{copyStatus === 'copied' ? <Check size={14} /> : <Copy size={14} />} {copyStatus === 'copied' ? 'Скопійовано' : copyStatus === 'error' ? 'Не вдалося скопіювати' : 'Копіювати'}</button>
           </div>
+          <p role="status" aria-live="polite" className="mt-2 min-h-4 text-xs text-slate-500">
+            {copyStatus === 'error' ? 'Браузер заблокував доступ до буфера обміну. Перевірте дозволи сайту.' : copyStatus === 'copied' ? 'Чек-лист скопійовано.' : ''}
+          </p>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {HYGIENE_CHECKLIST.map((item, i) => (
               <label key={item} className="flex cursor-pointer items-start gap-2 rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800/70">
@@ -129,17 +139,12 @@ function Quiz() {
 
 function ScamScanner() {
   const [text, setText] = useState(EXAMPLES[0].text)
-  const analysis = useMemo(() => {
-    const patterns: [RegExp, string][] = [
-      [/seed-фраз|підтвердити гаманець|sms-код/iu, 'Запит на секрети або підтвердження доступу'],
-      [/гарантован|без ризик|\d+\s*%\s*\/?\s*тиж/iu, 'Нереалістична гарантована дохідність'],
-      [/залишило|терміново|останні хвилин|негайно/iu, 'Тиск терміновістю'],
-      [/доплат|довнес|вивести.*прибут/iu, 'Вимога доплати перед виплатою'],
-      [/wal1et|gmaii|trustee-p|\.secure-/iu, 'Схожа підміна домену'],
-    ]
-    const flags = [...new Set(patterns.filter(([pattern]) => pattern.test(text)).map(([, label]) => label))]
-    return { flags, risk: Math.min(100, flags.length * 20) }
-  }, [text])
+  const analysis = useMemo(() => analyzeScamText(text), [text])
+  const riskTone = analysis.risk >= 70
+    ? 'text-red-600'
+    : analysis.risk >= 35
+      ? 'text-amber-600'
+      : 'text-indigo-600'
   return (
     <section className="mt-6 grid gap-5 lg:grid-cols-[1fr_280px]">
       <div className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
@@ -148,9 +153,31 @@ function ScamScanner() {
       </div>
       <aside className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Індикатор ризику</p>
-        <p className={`mt-2 text-5xl font-extrabold ${analysis.risk >= 60 ? 'text-red-600' : analysis.risk >= 30 ? 'text-amber-600' : 'text-emerald-600'}`}>{analysis.risk}/100</p>
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className={`h-full ${analysis.risk >= 60 ? 'bg-red-500' : analysis.risk >= 30 ? 'bg-amber-500' : 'bg-emerald-500'}`} style={{ width: `${analysis.risk}%` }} /></div>
-        <ul className="mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-300">{analysis.flags.length ? analysis.flags.map((flag) => <li key={flag} className="flex gap-2"><AlertTriangle size={14} className="shrink-0 text-red-500" />{flag}</li>) : <li className="text-emerald-700">Очевидних прапорців не знайдено. Все одно перевіряйте домен окремим каналом.</li>}</ul>
+        <p className={`mt-2 text-5xl font-extrabold ${riskTone}`}>{analysis.risk}/100</p>
+        <div
+          role="meter"
+          aria-label="Індикатор збігів ризику"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={analysis.risk}
+          className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+        >
+          <div className={`h-full ${analysis.risk >= 70 ? 'bg-red-500' : analysis.risk >= 35 ? 'bg-amber-500' : 'bg-indigo-500'}`} style={{ width: `${analysis.risk}%` }} />
+        </div>
+        <p className="mt-3 text-xs font-semibold text-slate-700 dark:text-slate-200">
+          {analysis.risk >= 70 ? 'Виявлено критичні або численні маркери.' : analysis.risk >= 35 ? 'Є маркери, які варто перевірити.' : 'Базових маркерів мало або не знайдено.'}
+        </p>
+        <ul className="mt-3 space-y-2 text-xs text-slate-600 dark:text-slate-300">
+          {analysis.flags.length ? analysis.flags.map((flag) => (
+            <li key={flag.id} className="flex gap-2">
+              <AlertTriangle size={14} className={`shrink-0 ${flag.severity === 'critical' ? 'text-red-600' : 'text-amber-600'}`} />
+              <span>{flag.label}</span>
+            </li>
+          )) : <li>Автоматичний пошук не виявив збігів.</li>}
+        </ul>
+        <p role="note" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+          Це навчальна перевірка лише базових текстових маркерів, а не оцінка ймовірності шахрайства. Зелений/низький результат не гарантує безпеку: перевіряйте джерело, адресу, контекст і запити на переказ окремим каналом.
+        </p>
       </aside>
     </section>
   )
@@ -161,37 +188,59 @@ function SpotTheFake() {
   const [answered, setAnswered] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const [seconds, setSeconds] = useState(5)
+  const [untimed, setUntimed] = useState(false)
   const rounds = [
     { real: '0x7aF9...891c...3e1B', fake: '0x7aF9...89Ic...3e1B', explanation: 'Середина адреси містить підміну символу' },
     { real: 'trusteeplus.com', fake: 'trustee-pIus.com', explanation: 'У домені підмінено літеру на схожий символ' },
   ]
   const current = rounds[round]
   useEffect(() => {
-    if (answered) return
+    if (answered || untimed) return
     const timer = window.setTimeout(() => {
-      setSeconds((value) => {
-        if (value <= 1) {
-          setAnswered(true)
-          setSelectedIndex(-1)
-          return 0
-        }
-        return value - 1
-      })
+      if (seconds <= 1) {
+        setSeconds(0)
+        setAnswered(true)
+        setSelectedIndex(-1)
+      } else {
+        setSeconds(seconds - 1)
+      }
     }, 1000)
     return () => window.clearTimeout(timer)
-  }, [answered, seconds])
+  }, [answered, seconds, untimed])
   const chooseSpot = (index: number) => {
     setSelectedIndex(index)
     setAnswered(true)
   }
+  const restartRound = () => {
+    setAnswered(false)
+    setSelectedIndex(null)
+    setSeconds(5)
+  }
+  const nextRound = () => {
+    restartRound()
+    setRound((value) => (value + 1) % rounds.length)
+  }
+  const toggleUntimed = () => {
+    setUntimed((value) => !value)
+    restartRound()
+  }
   return (
     <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-      <p className="text-xs font-semibold text-indigo-600">Раунд {round + 1} з {rounds.length}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p role="status" aria-live="polite" className="text-xs font-semibold text-indigo-600">Раунд {round + 1} з {rounds.length}</p>
+        <button type="button" aria-pressed={untimed} onClick={toggleUntimed} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${untimed ? 'border-indigo-300 bg-indigo-50 text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200' : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300'}`}>
+          {untimed ? 'Режим без таймера: увімкнено' : 'Режим без таймера'}
+        </button>
+      </div>
       <div className="mt-1 flex items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">Знайдіть підміну за 5 секунд</h2>
-        <span className={`rounded-full px-3 py-1 text-sm font-bold tabular-nums ${seconds <= 2 ? 'bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}`}>
-          0:{String(seconds).padStart(2, '0')}
-        </span>
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">{untimed ? 'Знайдіть підміну у своєму темпі' : 'Знайдіть підміну за 5 секунд'}</h2>
+        {untimed ? (
+          <span className="rounded-full bg-indigo-50 px-3 py-1 text-sm font-semibold text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">Ваш темп</span>
+        ) : (
+          <span role="timer" aria-live="off" className={`rounded-full px-3 py-1 text-sm font-bold tabular-nums ${seconds <= 2 ? 'bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}`}>
+            0:{String(seconds).padStart(2, '0')}
+          </span>
+        )}
       </div>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         {[current.real, current.fake].map((value, index) => (
@@ -211,7 +260,7 @@ function SpotTheFake() {
       {answered && selectedIndex === -1 && (
         <p className="mt-3 text-sm font-semibold text-amber-700 dark:text-amber-300">Час вичерпано. Підміна була праворуч.</p>
       )}
-      {answered && <button type="button" onClick={() => { setAnswered(false); setSelectedIndex(null); setRound((value) => (value + 1) % rounds.length) }} className="mt-5 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white">Наступний раунд</button>}
+      {answered && <button type="button" onClick={nextRound} className="mt-5 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white">Наступний раунд</button>}
     </section>
   )
 }

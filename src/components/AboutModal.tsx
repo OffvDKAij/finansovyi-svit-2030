@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { SourceLinks } from './SourceLinks'
 
 type Props = {
   open: boolean
@@ -7,13 +8,50 @@ type Props = {
 }
 
 export function AboutModal({ open, onClose }: Props) {
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+
   useEffect(() => {
     if (!open) return
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    closeButtonRef.current?.focus()
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation()
+        onClose()
+        return
+      }
+      if (event.key !== 'Tab' || !dialogRef.current) return
+
+      const focusable = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.getClientRects().length > 0)
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+
+      if (!first || !last) {
+        event.preventDefault()
+        dialogRef.current.focus()
+      } else if (!dialogRef.current.contains(document.activeElement)) {
+        event.preventDefault()
+        ;(event.shiftKey ? last : first).focus()
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
     document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      previousFocusRef.current?.focus()
+    }
   }, [open, onClose])
 
   if (!open) return null
@@ -28,6 +66,8 @@ export function AboutModal({ open, onClose }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="about-title"
+        ref={dialogRef}
+        tabIndex={-1}
         className="max-h-[92svh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:rounded-3xl sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
@@ -41,6 +81,7 @@ export function AboutModal({ open, onClose }: Props) {
             </h2>
           </div>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             className="rounded-full border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
@@ -89,6 +130,15 @@ export function AboutModal({ open, onClose }: Props) {
                 <span className="font-mono text-xs">Vₜ₊₁ = Vₜ·(1 + r/12) + C</span>.
               </li>
               <li>
+                Порівняння в цінах на початок моделі: початковий внесок додається одразу, а
+                кожен наступний внесок перераховується з урахуванням інфляції від місяця
+                внесення до базового періоду:{' '}
+                <span className="font-mono text-xs">
+                  C_real = C₀ + Σ Cₘ / (1 + i)^(m/12)
+                </span>
+                .
+              </li>
+              <li>
                 Реальна купівельна спроможність:{' '}
                 <span className="font-mono text-xs">R = V / (1 + i)ⁿ</span>, де{' '}
                 <span className="font-mono text-xs">n</span> — роки.
@@ -106,17 +156,23 @@ export function AboutModal({ open, onClose }: Props) {
               </li>
               <li>
                 Ставки й інфляція — навчальні пресети, не прогноз НБУ, ФРС чи будь-якого
-                емітента. Індекс безпеки в тренажері = частка правильних відповідей.
+                емітента. Реальні дані не оновлюються автоматично; джерела та дата редакції
+                вказані нижче. Індекс безпеки в тренажері = частка правильних відповідей.
               </li>
             </ul>
+            <SourceLinks group="financial" defaultOpen />
           </section>
 
           <section>
             <h3 className="font-semibold text-slate-900 dark:text-white">Приватність (Zero Sensitive Data)</h3>
             <p className="mt-1">
-              Немає бекенду, облікових записів і аналітики ідентифікації. Усі числа
-              лишаються в браузері. Сервіс свідомо не запитує картки, телефони, паспорти
-              чи seed-фрази.
+              Немає бекенду, облікових записів чи аналітики ідентифікації. Введений текст і
+              параметри розрахунків обробляються на 100% локально в браузері та нікуди не
+              надсилаються сервісом. Налаштування теми зберігається в localStorage. Сторінка
+              завантажує статичні файли з GitHub Pages і шрифти Google Fonts; постачальники
+              цих ресурсів можуть отримувати стандартні технічні дані запиту, наприклад
+              IP-адресу та відомості про браузер. Не вводьте картки, телефони, паспорти чи
+              seed-фрази.
             </p>
           </section>
 
@@ -130,6 +186,14 @@ export function AboutModal({ open, onClose }: Props) {
               модулів, формули симулятора, логіка антифрод-квізу й перевірка приватності
               спроєктовані автором спеціально для конкурсу «Фінансовий світ 2030».
             </p>
+          </section>
+          <section>
+            <h3 className="font-semibold text-slate-900 dark:text-white">Джерела для трендів і безпеки</h3>
+            <p className="mb-3 mt-1">
+              Матеріали описують фактичний контекст; сценарії до 2030 року є авторськими
+              гіпотезами, а не підтвердженим прогнозом.
+            </p>
+            <SourceLinks group="trends" defaultOpen />
           </section>
         </div>
       </div>

@@ -15,12 +15,15 @@ export function Footer({ onAbout }: Props) {
             </p>
             <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
               <Lock size={11} />
-              100% локально у браузері
+              Розрахунки локально
             </span>
           </div>
           <p className="mt-1.5 max-w-xl text-xs leading-5 text-slate-500">
             Всеукраїнський студентський конкурс практичних проєктів EDTOP × Trustee
-            Plus. Прототип працює повністю в браузері й не зберігає персональні дані.
+            Plus. Введені дані й розрахунки обробляються локально та не надсилаються
+            сервісом на сервер. Для оформлення завантажуються статичні ресурси GitHub Pages
+            і шрифти Google Fonts; постачальники можуть отримувати стандартні технічні
+            дані запиту.
           </p>
         </div>
         <button

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { SourceLinks } from '../components/SourceLinks'
 import { Disclaimer } from '../components/TermTooltip'
 import { ERAS, PULSE_TRACKS, type Era } from '../data/pulse'
 
@@ -14,6 +15,13 @@ export function Pulse() {
         Еволюція грошей: платежі, зберігання цінності, регулювання та роль ШІ. Це навчальна
         карта трендів, а не прогноз курсів.
       </p>
+      <div className="mt-4 max-w-3xl space-y-3">
+        <p className="text-xs leading-5 text-slate-500">
+          Матеріали про 2015–2026 роки описують загальний контекст; твердження про 2030 рік —
+          сценарні гіпотези автора, а не підтверджені прогнози чи рекомендації.
+        </p>
+        <SourceLinks group="trends" />
+      </div>
       <div className="mt-4 inline-flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
         <button type="button" onClick={() => setTechnical(false)} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${technical ? 'text-slate-500' : 'bg-indigo-600 text-white'}`}>Простою мовою</button>
         <button type="button" onClick={() => setTechnical(true)} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${technical ? 'bg-indigo-600 text-white' : 'text-slate-500'}`}>Технічно</button>

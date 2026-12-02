@@ -94,6 +94,7 @@ export function clampAndStep(value: number, min: number, max: number, step: numb
 export type SeriesPoint = {
   month: number
   paidIn: number
+  paidInReal: number
   cash: number
   conservative: number
   stable: number
@@ -109,6 +110,7 @@ export type TrackResult = {
   nominal: number
   real: number
   paidIn: number
+  paidInReal: number
   profit: number
   realProfit: number
 }
@@ -183,6 +185,7 @@ export function simulate(params: {
     {
       month: 0,
       paidIn: principal,
+      paidInReal: principal,
       cash: values.cash,
       conservative: values.conservative,
       stable: values.stable,
@@ -195,6 +198,7 @@ export function simulate(params: {
   ]
 
   const shockMonth = Math.max(3, Math.round(months * 0.45))
+  let paidInReal = principal
 
   for (let m = 1; m <= months; m++) {
     ;(Object.keys(rates) as TrackId[]).forEach((id) => {
@@ -205,9 +209,11 @@ export function simulate(params: {
       }
     })
     const deflatorAtM = (1 + inf) ** (m / 12)
+    paidInReal += monthly / deflatorAtM
     series.push({
       month: m,
       paidIn: principal + monthly * m,
+      paidInReal,
       cash: values.cash,
       conservative: values.conservative,
       stable: values.stable,
@@ -230,8 +236,9 @@ export function simulate(params: {
       nominal,
       real,
       paidIn,
+      paidInReal,
       profit: nominal - paidIn,
-      realProfit: real - paidIn,
+      realProfit: real - paidInReal,
     }
   })
 
